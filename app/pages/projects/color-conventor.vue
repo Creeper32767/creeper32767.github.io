@@ -29,6 +29,25 @@ interface Variation {
   label: string;
 }
 
+interface OKLab {
+  L: number;
+  a: number;
+  b: number;
+}
+
+interface OKLCH {
+  l: number;
+  c: number;
+  h: number;
+}
+
+interface CMYK {
+  c: number;
+  m: number;
+  y: number;
+  k: number;
+}
+
 type SliderKey = "r" | "g" | "b" | "h" | "s" | "l" | "a";
 
 interface SliderGroup {
@@ -67,23 +86,14 @@ const gradientStart = ref("#0078d4");
 const gradientEnd = ref("#00bcf2");
 const gradientAngle = ref(90);
 const sliderPopoverOpen = reactive<Record<SliderKey, boolean>>({
-  r: false,
-  g: false,
-  b: false,
-  h: false,
-  s: false,
-  l: false,
-  a: false,
+  r: false, g: false, b: false, h: false, s: false, l: false, a: false,
 });
 const sliderDraft = reactive<Record<SliderKey, string>>({
-  r: "",
-  g: "",
-  b: "",
-  h: "",
-  s: "",
-  l: "",
-  a: "",
+  r: "", g: "", b: "", h: "", s: "", l: "", a: "",
 });
+
+const contrastFg = ref("#ffffff");
+const contrastBg = ref("#0078d4");
 
 type ConversionType = "rgb" | "hsl";
 
@@ -171,6 +181,162 @@ onUnmounted(() => {
   cancelPendingApply();
 });
 
+// Color space conversions
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function clampChannel(value: number) {
+  return Math.round(clamp(Number(value) || 0, 0, 255));
+}
+
+/** sRGB gamma-encoded channel (0–1) to linear light (0–1). Threshold 0.04045 per WCAG. */
+function srgbToLinear(v: number): number {
+  return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+}
+
+/** Linear light (0–1) to sRGB gamma-encoded channel (0–1). */
+function linearToSrgb(v: number): number {
+  return v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+}
+
+function rgbToLinearSrgb(r: number, g: number, b: number) {
+  return {
+    r: srgbToLinear(r / 255),
+    g: srgbToLinear(g / 255),
+    b: srgbToLinear(b / 255),
+  };
+}
+
+function linearSrgbToRgb(r: number, g: number, b: number) {
+  return {
+    r: Math.round(clamp(linearToSrgb(r), 0, 1) * 255),
+    g: Math.round(clamp(linearToSrgb(g), 0, 1) * 255),
+    b: Math.round(clamp(linearToSrgb(b), 0, 1) * 255),
+  };
+}
+
+/** Linear sRGB to OKLab (Björn Ottosson 2020). */
+function linearSrgbToOklab(r: number, g: number, b: number): OKLab {
+  const l = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b;
+  const m = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b;
+  const s = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b;
+
+  const l_ = Math.cbrt(l);
+  const m_ = Math.cbrt(m);
+  const s_ = Math.cbrt(s);
+
+  return {
+    L: 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_,
+    a: 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_,
+    b: 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_,
+  };
+}
+
+/** OKLab to Linear sRGB. Output can fall outside [0, 1] (out of gamut). */
+function oklabToLinearSrgb(L: number, a: number, b: number) {
+  const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+
+  const l = l_ * l_ * l_;
+  const m = m_ * m_ * m_;
+  const s = s_ * s_ * s_;
+
+  return {
+    r: 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    g: -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    b: -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s,
+  };
+}
+
+function oklabToOklch({ L, a, b }: OKLab): OKLCH {
+  const c = Math.sqrt(a * a + b * b);
+  let h = (Math.atan2(b, a) * 180) / Math.PI;
+  if (h < 0) h += 360;
+  return { l: L, c, h };
+}
+
+function oklchToOklab({ l, c, h }: OKLCH): OKLab {
+  const hr = (h * Math.PI) / 180;
+  return { L: l, a: c * Math.cos(hr), b: c * Math.sin(hr) };
+}
+
+function rgbToOklab(r: number, g: number, b: number): OKLab {
+  const lin = rgbToLinearSrgb(r, g, b);
+  return linearSrgbToOklab(lin.r, lin.g, lin.b);
+}
+
+function oklabToRgb({ L, a, b }: OKLab) {
+  const lin = oklabToLinearSrgb(L, a, b);
+  return linearSrgbToRgb(lin.r, lin.g, lin.b);
+}
+
+function oklchToRgb(lch: OKLCH) {
+  return oklabToRgb(oklchToOklab(lch));
+}
+
+/** sRGB to CMYK. K is extracted first, then C/M/Y are renormalised against 1 - K. */
+function rgbToCmyk(r: number, g: number, b: number): CMYK {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const k = 1 - Math.max(rn, gn, bn);
+  if (k >= 1) return { c: 0, m: 0, y: 0, k: 1 };
+  const d = 1 - k;
+  return {
+    c: (1 - rn - k) / d,
+    m: (1 - gn - k) / d,
+    y: (1 - bn - k) / d,
+    k,
+  };
+}
+
+function cmykToRgb({ c, m, y, k }: CMYK) {
+  const cc = clamp(c, 0, 1);
+  const mm = clamp(m, 0, 1);
+  const yy = clamp(y, 0, 1);
+  const kk = clamp(k, 0, 1);
+  return {
+    r: Math.round(255 * (1 - cc) * (1 - kk)),
+    g: Math.round(255 * (1 - mm) * (1 - kk)),
+    b: Math.round(255 * (1 - yy) * (1 - kk)),
+  };
+}
+
+// WCAG contrast helpers
+/** WCAG 2.x relative luminance for a non-transparent sRGB color. */
+function relativeLuminance(r: number, g: number, b: number): number {
+  const lin = (v: number) => {
+    const s = v / 255;
+    return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+function contrastRatio(
+  fg: { r: number; g: number; b: number },
+  bg: { r: number; g: number; b: number },
+): number {
+  const L1 = relativeLuminance(fg.r, fg.g, fg.b);
+  const L2 = relativeLuminance(bg.r, bg.g, bg.b);
+  const light = Math.max(L1, L2);
+  const dark = Math.min(L1, L2);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+function wcagTextRating(ratio: number) {
+  return {
+    aaaNormal: ratio >= 7,
+    aaNormal: ratio >= 4.5,
+    aaaLarge: ratio >= 4.5,
+    aaLarge: ratio >= 3,
+    nonText: ratio >= 3,
+    level: ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : "fail",
+  };
+}
+
+// Derived color values
 const hex = computed(() => rgbToHex(state.r, state.g, state.b));
 const rgba = computed(() => `rgba(${state.r}, ${state.g}, ${state.b}, ${state.a})`);
 const gradientCss = computed(() => `linear-gradient(${gradientAngle.value}deg, ${gradientStart.value}, ${gradientEnd.value})`);
@@ -190,14 +356,57 @@ const variations = computed<Variation[]>(() => [
   })),
 ]);
 
+const linearSrgb = computed(() => rgbToLinearSrgb(state.r, state.g, state.b));
+const oklab = computed(() => rgbToOklab(state.r, state.g, state.b));
+const oklch = computed(() => oklabToOklch(oklab.value));
+const cmyk = computed(() => rgbToCmyk(state.r, state.g, state.b));
+
 const outputValues = computed(() => [
   { label: "HEX", key: "hex", value: hex.value.toUpperCase(), placeholder: "#RRGGBB" },
   { label: "RGB", key: "rgb", value: `rgb(${state.r}, ${state.g}, ${state.b})`, placeholder: "rgb(r, g, b)" },
   { label: "RGBA", key: "rgba", value: rgba.value, placeholder: "rgba(r, g, b, a)" },
   { label: "HSL", key: "hsl", value: `hsl(${state.h}, ${state.s}%, ${state.l}%)`, placeholder: "hsl(h, s%, l%)" },
   { label: "HSLA", key: "hsla", value: `hsla(${state.h}, ${state.s}%, ${state.l}%, ${state.a})`, placeholder: "hsla(h, s%, l%, a)" },
+  {
+    label: "CMYK",
+    key: "cmyk",
+    value: `cmyk(${(cmyk.value.c * 100).toFixed(1)}%, ${(cmyk.value.m * 100).toFixed(1)}%, ${(cmyk.value.y * 100).toFixed(1)}%, ${(cmyk.value.k * 100).toFixed(1)}%)`,
+    placeholder: "cmyk(c%, m%, y%, k%)",
+  },
+  {
+    label: "Linear sRGB",
+    key: "linear",
+    value: `color(srgb-linear ${linearSrgb.value.r.toFixed(3)} ${linearSrgb.value.g.toFixed(3)} ${linearSrgb.value.b.toFixed(3)})`,
+    placeholder: "color(srgb-linear r g b)",
+  },
+  {
+    label: "OKLab",
+    key: "oklab",
+    value: `oklab(${oklab.value.L.toFixed(3)} ${oklab.value.a.toFixed(3)} ${oklab.value.b.toFixed(3)})`,
+    placeholder: "oklab(L a b)",
+  },
+  {
+    label: "OKLCH",
+    key: "oklch",
+    value: `oklch(${(oklch.value.l * 100).toFixed(1)}% ${oklch.value.c.toFixed(3)} ${oklch.value.h.toFixed(1)})`,
+    placeholder: "oklch(L% C H)",
+  },
 ]);
 
+const contrastResult = computed(() => {
+  const fg = parseColor(contrastFg.value);
+  const bg = parseColor(contrastBg.value);
+  if (!fg || !bg) return null;
+  const ratio = contrastRatio(fg, bg);
+  return {
+    ratio,
+    ...wcagTextRating(ratio),
+    fgCss: `rgb(${fg.r}, ${fg.g}, ${fg.b})`,
+    bgCss: `rgb(${bg.r}, ${bg.g}, ${bg.b})`,
+  };
+});
+
+// Conversion helpers
 let canvasCtx: CanvasRenderingContext2D | null | undefined;
 
 function getCanvasContext(): CanvasRenderingContext2D | null {
@@ -277,23 +486,73 @@ function hexToRgb(value: string): ParsedColor | null {
   return result;
 }
 
+function parseAlpha(token: string | undefined): number | undefined {
+  if (token === undefined) return undefined;
+  return token.endsWith("%") ? parseFloat(token) / 100 : parseFloat(token);
+}
+
 function parseColor(value: string): ParsedColor | null {
   const input = value.trim();
   const fromHex = hexToRgb(input);
   if (fromHex) return fromHex;
+
   const rgbMatch = input.match(/^rgba?\(\s*([-\d.]+%?)\s*,\s*([-\d.]+%?)\s*,\s*([-\d.]+%?)(?:\s*,\s*([-\d.]+%?)\s*)?\)$/i);
   if (rgbMatch) {
     const channels = rgbMatch.slice(1, 4).map((token) => token.endsWith("%") ? parseFloat(token) * 2.55 : parseFloat(token));
     if (channels.some(Number.isNaN)) return null;
-    const alpha = rgbMatch[4] ? (rgbMatch[4].endsWith("%") ? parseFloat(rgbMatch[4]) / 100 : parseFloat(rgbMatch[4])) : undefined;
+    const alpha = parseAlpha(rgbMatch[4]);
     return { r: channels[0]!, g: channels[1]!, b: channels[2]!, ...(alpha === undefined ? {} : { a: alpha }) };
   }
+
   const hslMatch = input.match(/^hsla?\(\s*([-+\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%(?:\s*,\s*([-\d.]+%?)\s*)?\)$/i);
   if (hslMatch) {
     const result = hslToRgb(parseFloat(hslMatch[1]!), parseFloat(hslMatch[2]!), parseFloat(hslMatch[3]!));
-    if (hslMatch[4]) result.a = hslMatch[4].endsWith("%") ? parseFloat(hslMatch[4]) / 100 : parseFloat(hslMatch[4]);
+    const alpha = parseAlpha(hslMatch[4]);
+    if (alpha !== undefined) result.a = alpha;
     return result;
   }
+
+  // cmyk(c, m, y, k) with either percentages or 0–1 decimals
+  const cmykMatch = input.match(/^cmyk\(\s*([\d.]+%?)\s*,\s*([\d.]+%?)\s*,\s*([\d.]+%?)\s*,\s*([\d.]+%?)\s*\)$/i);
+  if (cmykMatch) {
+    const part = (token: string) => (token.endsWith("%") ? parseFloat(token) / 100 : parseFloat(token));
+    const rgb = cmykToRgb({
+      c: part(cmykMatch[1]!),
+      m: part(cmykMatch[2]!),
+      y: part(cmykMatch[3]!),
+      k: part(cmykMatch[4]!),
+    });
+    return { ...rgb, a: 1 };
+  }
+
+  // color(srgb-linear r g b [/ a])
+  const linearMatch = input.match(/^color\(\s*srgb-linear\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/i);
+  if (linearMatch) {
+    const rgb = linearSrgbToRgb(parseFloat(linearMatch[1]!), parseFloat(linearMatch[2]!), parseFloat(linearMatch[3]!));
+    const alpha = parseAlpha(linearMatch[4]);
+    return { ...rgb, ...(alpha === undefined ? {} : { a: alpha }) };
+  }
+
+  // oklab(L a b [/ a]) where L may be 0–1 or a percentage
+  const oklabMatch = input.match(/^oklab\(\s*([\d.]+)(%?)\s+([-+]?[\d.]+)\s+([-+]?[\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/i);
+  if (oklabMatch) {
+    const L = parseFloat(oklabMatch[1]!) / (oklabMatch[2] === "%" ? 100 : 1);
+    const lab: OKLab = { L, a: parseFloat(oklabMatch[3]!), b: parseFloat(oklabMatch[4]!) };
+    const rgb = oklabToRgb(lab);
+    const alpha = parseAlpha(oklabMatch[5]);
+    return { ...rgb, ...(alpha === undefined ? {} : { a: alpha }) };
+  }
+
+  // oklch(L% C H [deg] [/ a]) where L may be 0–1 or a percentage
+  const oklchMatch = input.match(/^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)(?:deg)?(?:\s*\/\s*([\d.]+%?))?\s*\)$/i);
+  if (oklchMatch) {
+    const l = parseFloat(oklchMatch[1]!) / (oklchMatch[2] === "%" ? 100 : 1);
+    const lch: OKLCH = { l, c: parseFloat(oklchMatch[3]!), h: parseFloat(oklchMatch[4]!) };
+    const rgb = oklchToRgb(lch);
+    const alpha = parseAlpha(oklchMatch[5]);
+    return { ...rgb, ...(alpha === undefined ? {} : { a: alpha }) };
+  }
+
   const context = getCanvasContext();
   if (context) {
     context.fillStyle = "#000";
@@ -315,14 +574,6 @@ function applyColor(value: string) {
   cancelPendingConversion();
   updateFromRgb();
   return true;
-}
-
-function clamp(value: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, value));
-}
-
-function clampChannel(value: number) {
-  return Math.round(clamp(Number(value) || 0, 0, 255));
 }
 
 function applyPaste() {
@@ -511,10 +762,12 @@ function clearPaste() {
         </div>
         <div class="grid gap-3 border-t border-border pt-5">
           <h3 class="text-base font-semibold">应用自定义颜色</h3>
-          <p class="text-sm leading-6 text-muted">粘贴 HEX、RGB、HSL 或 CSS 颜色代码，然后应用到预览和颜色调整。</p>
+          <p class="text-sm leading-6 text-muted">
+            粘贴 HEX、RGB、HSL、CMYK、OKLab、OKLCH 或 CSS 颜色代码，然后应用到预览和颜色调整。
+          </p>
           <Input v-model="pasteValue" type="text" class="w-full" aria-label="粘贴颜色代码"
-            placeholder="#0078d4 或 rgb(0,120,212) 或 hsl(206,100%,42%)" @input="handlePasteInput"
-            @keydown.enter.prevent="applyPaste" />
+            placeholder="#0078d4 / rgb(0,120,212) / cmyk(100%,44%,0%,17%) / oklch(50% 0.144 240)"
+            @input="handlePasteInput" @keydown.enter.prevent="applyPaste" />
           <div class="grid grid-cols-[auto_auto_1fr] items-center gap-3">
             <Button type="button" @click="applyPaste">应用颜色</Button>
             <Button variant="outline" type="button" @click="clearPaste">清空</Button>
@@ -523,7 +776,74 @@ function clearPaste() {
         </div>
       </section>
 
-      <section class="grid gap-5 rounded-2xl border border-border bg-background/70 p-6 shadow-sm">
+      <section class="grid gap-4 rounded-2xl border border-border bg-background/70 p-6 shadow-sm">
+        <h2 class="text-lg font-semibold">WCAG 对比度</h2>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="grid gap-1 text-sm">
+            <span class="font-medium">前景色</span>
+            <Input v-model="contrastFg" type="text" class="font-mono" placeholder="#ffffff / oklch(...) / cmyk(...)" />
+          </label>
+          <label class="grid gap-1 text-sm">
+            <span class="font-medium">背景色</span>
+            <Input v-model="contrastBg" type="text" class="font-mono" placeholder="#000000 / oklch(...) / cmyk(...)" />
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <Button variant="outline" size="sm" type="button" @click="contrastFg = hex.toUpperCase()">
+            前景 = 当前颜色
+          </Button>
+          <Button variant="outline" size="sm" type="button" @click="contrastBg = hex.toUpperCase()">
+            背景 = 当前颜色
+          </Button>
+        </div>
+
+        <template v-if="contrastResult">
+          <div class="rounded-xl border border-border p-4"
+            :style="{ backgroundColor: contrastResult.bgCss, color: contrastResult.fgCss }">
+            <p class="text-2xl font-bold">Aa 示例文本</p>
+            <p class="mt-1 text-sm">正常文本 14px</p>
+            <p class="mt-1 text-lg font-bold">大号文本 18px Bold</p>
+          </div>
+          <div class="grid gap-2 text-sm">
+            <div class="flex items-center justify-between">
+              <span>对比度</span>
+              <span class="font-mono font-semibold">{{ contrastResult.ratio.toFixed(2) }} : 1</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>正常文本 AA（≥ 4.5:1）</span>
+              <span :class="contrastResult.aaNormal ? 'text-green-600' : 'text-red-500'">
+                {{ contrastResult.aaNormal ? "通过" : "未通过" }}
+              </span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>大号文本 AA（≥ 3:1）</span>
+              <span :class="contrastResult.aaLarge ? 'text-green-600' : 'text-red-500'">
+                {{ contrastResult.aaLarge ? "通过" : "未通过" }}
+              </span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>正常文本 AAA（≥ 7:1）</span>
+              <span :class="contrastResult.aaaNormal ? 'text-green-600' : 'text-red-500'">
+                {{ contrastResult.aaaNormal ? "通过" : "未通过" }}
+              </span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>大号文本 AAA（≥ 4.5:1）</span>
+              <span :class="contrastResult.aaaLarge ? 'text-green-600' : 'text-red-500'">
+                {{ contrastResult.aaaLarge ? "通过" : "未通过" }}
+              </span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span>WCAG 等级</span>
+              <span class="font-semibold">{{ contrastResult.level }}</span>
+            </div>
+          </div>
+          <p class="text-xs text-muted">对比度基于不透明颜色计算，忽略 Alpha 通道。</p>
+        </template>
+        <p v-else class="text-sm text-red-500">无法解析颜色，请检查输入格式。</p>
+      </section>
+
+      <section class="grid gap-5 rounded-2xl border border-border bg-background/70 p-6 shadow-sm md:col-span-2">
         <h2 class="text-lg font-semibold">线性渐变生成器</h2>
         <div class="h-24 rounded-xl border border-border" :style="{ background: gradientCss }" />
         <div class="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-3">
