@@ -49,7 +49,16 @@ const localizedPortfolioRoutes = portfolioRoutes.flatMap((route) =>
 
 export default defineNuxtConfig({
   ssr: true,
-
+  watchers: {
+    chokidar: {
+      ignored: [
+        "**/node_modules/**",
+        "**/.git/**",
+        "**/.nuxt/**",
+        "**/.output/**",
+      ],
+    },
+  },
   nitro: {
     prerender: {
       crawlLinks: true,
