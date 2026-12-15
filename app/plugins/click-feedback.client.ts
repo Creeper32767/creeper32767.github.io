@@ -7,6 +7,8 @@ const WAVE_CLASS = "click-wave";
 const WAVE_CORE_CLASS = "click-wave--core";
 const WAVE_CLEANUP_DELAY = 1600;
 const READY_FLAG = "clickFeedbackReady";
+// 手指抬起时的最大偏移，超过则视为滚动而非点击
+const TAP_MOVE_TOLERANCE = 10;
 
 interface WaveState {
   count: number;
@@ -14,7 +16,17 @@ interface WaveState {
   originalPosition: string;
 }
 
+interface PendingTouch {
+  pointerId: number;
+  surface: HTMLElement;
+  clientX: number;
+  clientY: number;
+}
+
 const waveStates = new WeakMap<HTMLElement, WaveState>();
+
+// 触摸设备按下时可能是在滚动页面，等抬起后再决定是否产生反馈
+let pendingTouch: PendingTouch | null = null;
 
 function hasSurfacePaint(element: HTMLElement) {
   const style = window.getComputedStyle(element);
@@ -163,7 +175,7 @@ function spawnWave(surface: HTMLElement, clientX: number, clientY: number) {
 }
 
 function handlePointerDown(event: PointerEvent) {
-  if (event.button !== 0 || event.pointerType === "touch") return;
+  if (event.button !== 0 || !event.isPrimary) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   if (!(event.target instanceof Element)) return;
   if (isEditingTarget(event.target)) return;
@@ -171,7 +183,42 @@ function handlePointerDown(event: PointerEvent) {
   const surface = findSurface(event.target);
   if (!surface) return;
 
+  if (event.pointerType === "touch") {
+    pendingTouch = {
+      pointerId: event.pointerId,
+      surface,
+      clientX: event.clientX,
+      clientY: event.clientY,
+    };
+    return;
+  }
+
   spawnWave(surface, event.clientX, event.clientY);
+}
+
+function handlePointerUp(event: PointerEvent) {
+  if (event.pointerType !== "touch") return;
+
+  const pending = pendingTouch;
+  if (!pending || pending.pointerId !== event.pointerId) return;
+
+  pendingTouch = null;
+  if (!pending.surface.isConnected) return;
+
+  const moved = Math.hypot(
+    event.clientX - pending.clientX,
+    event.clientY - pending.clientY,
+  );
+  if (moved > TAP_MOVE_TOLERANCE) return;
+
+  spawnWave(pending.surface, event.clientX, event.clientY);
+}
+
+function handlePointerCancel(event: PointerEvent) {
+  if (event.pointerType !== "touch") return;
+  if (pendingTouch?.pointerId === event.pointerId) {
+    pendingTouch = null;
+  }
 }
 
 export default defineNuxtPlugin(() => {
@@ -180,5 +227,11 @@ export default defineNuxtPlugin(() => {
   if (root.dataset[READY_FLAG] === "true") return;
 
   root.dataset[READY_FLAG] = "true";
-  document.addEventListener("pointerdown", handlePointerDown, { passive: true });
+  document.addEventListener("pointerdown", handlePointerDown, {
+    passive: true,
+  });
+  window.addEventListener("pointerup", handlePointerUp, { passive: true });
+  window.addEventListener("pointercancel", handlePointerCancel, {
+    passive: true,
+  });
 });

@@ -307,7 +307,7 @@
   /* 点击反馈：颜色像波纹一样从点击点扩散，并被裁切在被点击的容器内 */
   .click-wave-layer {
     /* 内核波纹的固定半径 */
-    --click-core-radius: 60px;
+    --click-core-radius: 30px;
     position: absolute;
     inset: 0;
     z-index: 1;
@@ -329,7 +329,7 @@
     animation: click-wave 1200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
-  /* 第二圈：更明显的暖金色，只扩散到固定的 60px 半径 */
+  /* 第二圈：更明显的暖金色，只扩散到固定的 30px 半径 */
   .click-wave--core {
     width: calc(var(--click-core-radius) * 2);
     height: calc(var(--click-core-radius) * 2);
