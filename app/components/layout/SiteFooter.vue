@@ -45,12 +45,12 @@ const socialLinks = [
   <footer class="mt-16 border-t border-border bg-background/60" data-transition-static>
     <div class="mx-auto w-[calc(100%-2rem)] max-w-6xl py-12 sm:py-14">
       <div class="grid gap-20 sm:grid-cols-[2fr_1fr_1fr_1fr]">
-        <div>
+        <div v-reveal>
           <NuxtLink class="inline-flex items-center gap-3 text-lg font-bold tracking-tight text-foreground"
             :to="localePath('/')">
             <Avatar class="size-10 border border-border">
-              <AvatarImage as-child src="/images/haley-avatar.webp">
-                <NuxtImg src="/images/haley-avatar.webp" alt="Haley Avatar" width="96" height="96" preset="avatar"
+              <AvatarImage as-child src="/images/aurelian-avatar.webp">
+                <NuxtImg src="/images/aurelian-avatar.webp" alt="Aurelian Avatar" width="96" height="96" preset="avatar"
                   class="aspect-square size-full object-cover" />
               </AvatarImage>
               <AvatarFallback class="bg-primary/10 text-sm font-semibold text-primary">H</AvatarFallback>
@@ -70,7 +70,7 @@ const socialLinks = [
           </div>
         </div>
 
-        <div>
+        <div v-reveal="80">
           <h2 class="text-sm font-semibold tracking-wide text-foreground">{{ t("footer.sitemap") }}</h2>
           <ItemGroup class="mt-4 grid grid-cols-2 items-start gap-3 sm:flex sm:flex-col"
             :aria-label="t('footer.sitemap')">
@@ -82,7 +82,7 @@ const socialLinks = [
           </ItemGroup>
         </div>
 
-        <div>
+        <div v-reveal="160">
           <h2 class="text-sm font-semibold tracking-wide text-foreground">{{ t("footer.toolsAndContent") }}</h2>
           <ItemGroup class="mt-4 grid grid-cols-2 items-start gap-3 sm:flex sm:flex-col"
             :aria-label="t('footer.toolsAndContent')">
@@ -94,7 +94,7 @@ const socialLinks = [
           </ItemGroup>
         </div>
 
-        <div>
+        <div v-reveal="240">
           <h2 class="text-sm font-semibold tracking-wide text-foreground">{{ t("footer.siteInfo") }}</h2>
           <ItemGroup class="mt-4 grid grid-cols-2 items-baseline gap-3 text-sm text-muted sm:flex sm:flex-col">
             <NuxtLink
@@ -111,7 +111,7 @@ const socialLinks = [
         </div>
       </div>
 
-      <div
+      <div v-reveal="120"
         class="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6 text-xs text-muted">
         <p>{{ t("footer.copyright", { year }) }}</p>
         <p>{{ t("footer.credit") }}</p>

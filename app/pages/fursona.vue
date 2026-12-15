@@ -116,7 +116,7 @@ const appearanceDetails: Detail[] = [
         <p class="page-description">{{ t("pageHeaders.fursona.description") }}</p>
       </header>
 
-      <section id="introduction"
+      <section id="introduction" v-reveal
         class="rounded-2xl border border-border bg-background/60 p-6 shadow-sm backdrop-blur sm:p-8">
         <p class="mb-3 text-sm font-semibold tracking-wide text-primary">引·言 · Greeting & Self-Intro</p>
         <h2 class="text-2xl font-bold sm:text-3xl">猫的自我介绍</h2>
@@ -130,12 +130,12 @@ const appearanceDetails: Detail[] = [
         </div>
       </section>
 
-      <section id="appearance"
+      <section id="appearance" v-reveal
         class="mt-10 rounded-2xl border border-border bg-background/60 p-6 shadow-sm backdrop-blur sm:p-8">
         <div class="grid gap-8 lg:grid-cols-[minmax(15rem,0.8fr)_1.2fr] lg:items-center">
           <figure>
             <div class="overflow-hidden rounded-xl border border-border bg-primary/5 p-3">
-              <NuxtImg src="/images/haley-avatar.webp" alt="渡昕的头像" width="420" height="420"
+              <NuxtImg src="/images/aurelian-avatar.webp" alt="渡昕的头像" width="420" height="420"
                 class="aspect-square w-full rounded-lg object-cover" />
             </div>
             <figcaption class="mt-3 text-center text-sm text-muted">头像 · 暖橘色虎斑猫</figcaption>
@@ -155,7 +155,7 @@ const appearanceDetails: Detail[] = [
       </section>
 
       <section class="mt-10 grid gap-6 md:grid-cols-2">
-        <article v-for="section in sections" :id="section.id" :key="section.id"
+        <article v-for="(section, index) in sections" :id="section.id" :key="section.id" v-reveal="index * 80"
           class="rounded-2xl border border-border bg-background/60 p-6 shadow-sm backdrop-blur sm:p-8">
           <p class="mb-3 text-sm font-semibold tracking-wide text-primary">{{ section.icon }} {{ section.title }} · {{
             section.subtitle }}</p>

@@ -33,15 +33,15 @@ onMounted(() => {
     <main id="home" class="mx-auto w-[calc(100%-2rem)] max-w-6xl flex-1 py-12 sm:py-16">
       <header class="page-header page-header--centered page-header--compact flex flex-col items-center">
         <Avatar class="mb-5 size-24 border-4 border-background shadow-lg">
-          <AvatarImage as-child src="/images/haley-avatar.webp">
-            <NuxtImg src="/images/haley-avatar.webp" alt="Haley Avatar" width="96" height="96" preset="avatar"
+          <AvatarImage as-child src="/images/aurelian-avatar.webp">
+            <NuxtImg src="/images/aurelian-avatar.webp" alt="Aurelian Avatar" width="96" height="96" preset="avatar"
               class="aspect-square size-full object-cover" />
           </AvatarImage>
           <AvatarFallback class="bg-primary/10 text-2xl font-semibold text-primary">H</AvatarFallback>
         </Avatar>
         <ClientOnly>
           <span class="mb-3 rounded bg-primary/5 p-2 text-xs font-bold tracking-[0.04em] text-primary">{{ t(greetingKey)
-            }}</span>
+          }}</span>
           <template #fallback>
             <Skeleton class="mb-3 h-8 w-32" />
           </template>
@@ -50,7 +50,8 @@ onMounted(() => {
         <p class="page-description max-w-2xl">{{ t("home.bio") }}</p>
       </header>
 
-      <section id="bio" class="rounded-2xl border border-border bg-background/60 p-6 shadow-sm backdrop-blur sm:p-8">
+      <section id="bio" v-reveal
+        class="rounded-2xl border border-border bg-background/60 p-6 shadow-sm backdrop-blur sm:p-8">
         <h2 class="mb-4 text-2xl font-semibold">{{ t("navigation.about") }}</h2>
         <p class="leading-8 text-muted">{{ t("home.introduction") }}</p>
         <p class="mt-4 leading-8 text-muted">{{ t("home.introductionMore") }}</p>
@@ -59,7 +60,8 @@ onMounted(() => {
       <section id="tech-analysis" class="mt-14">
         <h2 class="mb-6 text-3xl font-bold">{{ t("home.technicalAnalysis") }}</h2>
         <div class="grid gap-6 md:grid-cols-2">
-          <article class="rounded-2xl border border-border bg-background/60 p-6 shadow-sm backdrop-blur">
+          <article v-reveal
+            class="rounded-2xl border border-border bg-background/60 p-6 shadow-sm backdrop-blur">
             <h3 class="text-xl font-semibold">{{ t("home.languagesTitle") }}</h3>
             <p class="mt-3 leading-7 text-muted">{{ t("home.languagesDescription") }}</p>
             <div role="img" aria-label="Language distribution: Python 45%, JavaScript and TypeScript 35%, Other 20%"
@@ -78,20 +80,21 @@ onMounted(() => {
               </div>
             </div>
           </article>
-          <article class="rounded-2xl border border-border bg-background/60 p-6 shadow-sm backdrop-blur">
+          <article v-reveal="90"
+            class="rounded-2xl border border-border bg-background/60 p-6 shadow-sm backdrop-blur">
             <h3 class="text-xl font-semibold">{{ t("home.habitsTitle") }}</h3>
             <p class="mt-3 leading-7 text-muted">{{ t("home.habitsDescription") }}</p>
           </article>
         </div>
       </section>
 
-      <section id="about" class="mt-14">
+      <section id="about" v-reveal class="mt-14">
         <h2 class="mb-6 text-3xl font-bold">{{ t("home.aboutTitle") }}</h2>
         <ItemGroup
           class="flex flex-col gap-6 rounded-2xl border border-border bg-background/60 p-6 shadow-sm backdrop-blur sm:flex-row sm:items-center">
           <Avatar class="size-24">
-            <AvatarImage as-child src="/images/haley-avatar.webp">
-              <NuxtImg src="/images/haley-avatar.webp" alt="Haley Avatar" width="96" height="96" preset="avatar"
+            <AvatarImage as-child src="/images/aurelian-avatar.webp">
+              <NuxtImg src="/images/aurelian-avatar.webp" alt="Aurelian Avatar" width="96" height="96" preset="avatar"
                 class="aspect-square size-full object-cover" />
             </AvatarImage>
             <AvatarFallback class="bg-primary/10 text-2xl font-semibold text-primary">H</AvatarFallback>
@@ -114,7 +117,7 @@ onMounted(() => {
         </ItemGroup>
       </section>
 
-      <section id="projects" class="mt-14">
+      <section id="projects" v-reveal class="mt-14">
         <h2 class="mb-6 text-3xl font-bold">{{ t("home.organizationTitle") }}</h2>
         <div
           class="flex flex-col gap-6 rounded-2xl border border-border bg-background/60 p-6 shadow-sm backdrop-blur sm:flex-row sm:items-center">

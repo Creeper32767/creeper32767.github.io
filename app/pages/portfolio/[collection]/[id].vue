@@ -139,7 +139,8 @@ useSiteSeo({
               </h1>
             </div>
           </div>
-          <section v-if="metadata.length || tags.length" class="mb-8 rounded-xl border border-border p-5">
+          <section v-if="metadata.length || tags.length" v-reveal
+            class="mb-8 rounded-xl border border-border p-5">
             <h2 class="mb-4 text-lg font-semibold">{{ t("portfolio.metadata") }}</h2>
             <dl v-if="metadata.length" class="grid gap-3 sm:grid-cols-2">
               <div v-for="item in metadata" :key="item.label">
@@ -156,7 +157,7 @@ useSiteSeo({
           </section>
           <ContentRenderer :value="page"
             class="text-base leading-8 text-foreground [&_h2]:mt-10 [&_h2]:mb-4 [&_h2]:text-2xl [&_h2]:font-bold [&_p]:my-5" />
-          <aside class="mt-10 rounded-xl border border-border bg-surface-2 p-5 text-sm leading-6 text-muted"
+          <aside v-reveal class="mt-10 rounded-xl border border-border bg-surface-2 p-5 text-sm leading-6 text-muted"
             :aria-label="t('portfolio.licenseTitle')">
             <h2 class="font-semibold text-foreground">
               <DocumentText16Regular class="inline-block size-4 align-[-0.2em]" aria-hidden="true" />

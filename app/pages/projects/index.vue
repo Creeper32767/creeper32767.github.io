@@ -119,13 +119,13 @@ const sections: ProjectSection[] = [
 
       <div class="flex flex-col gap-14">
         <section v-for="section in sections" :id="section.id" :key="section.id">
-          <div class="mb-8 flex items-baseline gap-3 border-b border-border pb-4">
+          <div v-reveal class="mb-8 flex items-baseline gap-3 border-b border-border pb-4">
             <h2 class="text-3xl font-bold">{{ section.title }}</h2>
             <span class="text-sm text-muted">{{ section.subtitle }}</span>
           </div>
 
           <div class="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-6">
-            <article v-for="project in section.items" :key="project.name"
+            <article v-for="(project, index) in section.items" :key="project.name" v-reveal="index * 70"
               class="flex h-full flex-col rounded-2xl border border-border bg-background/60 p-6 shadow-sm backdrop-blur transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-1 hover:border-primary/35 hover:shadow-lg">
               <div class="flex flex-1 flex-col">
                 <div

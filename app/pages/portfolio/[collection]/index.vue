@@ -63,7 +63,7 @@ useSiteSeo({
     </template>
 
     <div class="mx-auto w-full max-w-6xl max-lg:order-4">
-      <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div v-reveal class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 id="collection-works" class="text-xl font-semibold">{{ t("portfolio.collectionWorks") }}</h2>
         <InputGroup class="w-full sm:max-w-xs">
           <InputGroupAddon>
@@ -75,7 +75,8 @@ useSiteSeo({
       </div>
 
       <div v-if="filteredItems.length" class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <TransitionLink v-for="item in filteredItems" :key="item.id"
+        <TransitionLink v-for="(item, index) in filteredItems" :key="item.id"
+          v-reveal="Math.min(index, 5) * 70"
           :href="localePath(`/portfolio/${collection}/${encodeURIComponent(item.id)}`)" target="_self"
           unstyled
           class="group flex w-full flex-col overflow-hidden rounded-2xl border border-border bg-background/60 text-left text-foreground shadow-sm backdrop-blur transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-1 hover:border-primary/35 hover:shadow-lg"
@@ -121,7 +122,7 @@ useSiteSeo({
           </div>
         </TransitionLink>
       </div>
-      <Alert v-else class="border-dashed py-8 items-center justify-center bg-destructive/10 text-destructive">
+      <Alert v-else v-reveal class="border-dashed py-8 items-center justify-center bg-destructive/10 text-destructive">
         <ErrorCircle20Regular aria-hidden="true" />
         <AlertTitle class="text-base">{{ t("portfolio.noSearchResults") }}</AlertTitle>
         <AlertDescription class="mt-1.5 text-sm text-muted">{{ t("portfolio.noSearchResultsDescription") }}

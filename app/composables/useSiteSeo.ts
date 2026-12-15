@@ -61,7 +61,7 @@ export function useSiteSeo(options: SiteSeoOptions = {}) {
       title: title.value,
       meta: [
         { name: "description", content: description.value },
-        { name: "author", content: "Haley Herzog (Creeper32767)" },
+        { name: "author", content: "Aurelian Herzog (Creeper32767)" },
         { property: "og:site_name", content: siteName.value },
         { property: "og:title", content: title.value },
         { property: "og:description", content: description.value },

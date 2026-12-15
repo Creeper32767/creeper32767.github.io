@@ -7,6 +7,8 @@ useHead(useLocaleHead());
 
 // 切换主题时给 <html> 添加临时 theme-transition 类，让颜色变化有平滑过渡动画
 const colorMode = useColorMode();
+// 模板中 ref 会自动解包，但比较时显式取值可避免 ColorModeInstance 与 string 的类型冲突
+const isDark = computed(() => colorMode.value === "dark");
 const themeTransitionDuration = 250;
 let themeTransitionTimeout: number | undefined;
 
@@ -40,6 +42,6 @@ watch(
       <HeroTransitionLayer />
     </LayoutDefault>
     <!-- 全局 toast：跟随 @nuxtjs/color-mode 的实际生效主题 -->
-    <Toaster :theme="colorMode === 'dark' ? 'dark' : 'light'" position="top-center" rich-colors close-button />
+    <Toaster :theme="isDark ? 'dark' : 'light'" position="top-center" rich-colors close-button />
   </TooltipProvider>
 </template>

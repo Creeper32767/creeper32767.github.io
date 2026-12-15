@@ -1,55 +1,55 @@
 {
   "seo": {
-    "siteName": "Haley 的个人网站",
+    "siteName": "Aurelian 的个人网站",
     "default": {
-      "title": "Haley 的个人网站",
-      "description": "分享 Haley 的项目、笔记、工具与思考。"
+      "title": "Aurelian 的个人网站",
+      "description": "分享 Aurelian 的项目、笔记、工具与思考。"
     },
     "home": {
-      "title": "关于我 - Haley",
-      "description": "Haley 的个人主页，了解他的项目、工具与学习笔记。"
+      "title": "关于我 - Aurelian",
+      "description": "Aurelian 的个人主页，了解他的项目、工具与学习笔记。"
     },
     "deeperIntro": {
-      "title": "更深的自我解构 - Kitten Haley",
+      "title": "更深的自我解构 - Kitten Aurelian",
       "description": "一份关于阅读、游戏、生活与自我的观测报告。"
     },
     "fursona": {
-      "title": "渡昕的兽设档案 - Haley",
+      "title": "渡昕的兽设档案 - Aurelian",
       "description": "渡昕的外貌、性格、背景、爱好与信条。"
     },
     "portfolio": {
-      "title": "作品展示 - Haley",
+      "title": "作品展示 - Aurelian",
       "description": "阅读、诗歌与原创写作作品集。"
     },
     "projects": {
-      "title": "我的项目 - Haley",
+      "title": "我的项目 - Aurelian",
       "description": "前端工具集与后端应用项目展示。"
     },
     "software": {
-      "title": "软件推荐 - Kitten Haley",
+      "title": "软件推荐 - Kitten Aurelian",
       "description": "开发、娱乐与日常生活中的实用软件推荐。"
     },
     "captureScreen": {
-      "title": "网页快照生成器 - Haley",
+      "title": "网页快照生成器 - Aurelian",
       "description": "加载网页并生成 PNG 快照。"
     },
     "colorConverter": {
-      "title": "色彩转换器 - Haley",
+      "title": "色彩转换器 - Aurelian",
       "description": "转换颜色格式并创建易读的调色板。"
     },
     "editor": {
-      "title": "Fluent Code Editor - Haley",
+      "title": "Fluent Code Editor - Aurelian",
       "description": "支持多种语言、文件读写与主题切换的在线代码编辑器。"
     },
     "readerCard": {
-      "title": "读者卡片生成器 - Haley",
+      "title": "读者卡片生成器 - Aurelian",
       "description": "创建精美阅读卡片，记录阅读精华并导出高清图片。"
     }
   },
   "pageHeaders": {
     "deeperIntro": {
       "eyebrow": "⚠️ 暂停一下 · 信号接入 ⚠️",
-      "title": "Haley · 更深的自我解构",
+      "title": "Aurelian · 更深的自我解构",
       "description": "一份来自虎斑猫的观测报告。"
     },
     "fursona": {
@@ -121,9 +121,9 @@
       "evening": "晚上好，人类。月亮正在召唤本喵。",
       "night": "晚安，人类。愿你梦见温暖的猫窝喵。"
     },
-    "title": "Haley（Creeper32767）",
+    "title": "Aurelian（Creeper32767）",
     "bio": "一个乐观的悲观主义者，励志做一只好猫。",
-    "introduction": "你好，旅行者！这里是渡昕（你也可以叫我 Haley，或者线下直接叫我猫猫）。",
+    "introduction": "你好，旅行者！这里是渡昕（你也可以叫我 Aurelian，或者线下直接叫我猫猫）。",
     "introductionMore": "我满怀热情地致力于两件事：与像你一样优秀的人交流，以及投身于奇妙的编程世界。将想法一行行代码变为现实，并构建能够真正改变世界的创新解决方案，这其中蕴含着一种魔力。我坚信，通过协作和代码的力量，我们可以为每个人创造一个更美好、更紧密联系的世界。无论你是经验丰富的开发者，还是刚刚开启你的编程之旅，我都非常乐意与你合作，分享知识，共同创造美好的事物。让我们结合彼此的创造力和技能，将梦想变为现实，为世界留下属于我们的温暖爪印。一起用代码构筑未来吧！",
     "technicalAnalysis": "GitHub 技术分析",
     "languagesTitle": "常用语言",
@@ -191,10 +191,10 @@
       "tang-poetry": "唐诗",
       "yuan-poetry": "元曲"
     },
-    "detailSeoTitle": "{title} - {collection} - Haley",
-    "detailSeoDescription": "阅读 Haley 的作品《{title}》。",
-    "collectionSeoTitle": "{title} - 作品集 - Haley",
-    "collectionSeoDescription": "浏览 Haley 的{title}作品集，共 {count} 篇作品。",
+    "detailSeoTitle": "{title} - {collection} - Aurelian",
+    "detailSeoDescription": "阅读 Aurelian 的作品《{title}》。",
+    "collectionSeoTitle": "{title} - 作品集 - Aurelian",
+    "collectionSeoDescription": "浏览 Aurelian 的{title}作品集，共 {count} 篇作品。",
     "collections": {
       "books": {
         "title": "书籍",

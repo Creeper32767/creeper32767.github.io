@@ -1,55 +1,55 @@
 {
   "seo": {
-    "siteName": "Haley's personal website",
+    "siteName": "Aurelian's personal website",
     "default": {
-      "title": "Haley's personal website",
-      "description": "Projects, notes, tools, and quiet thoughts from Haley."
+      "title": "Aurelian's personal website",
+      "description": "Projects, notes, tools, and quiet thoughts from Aurelian."
     },
     "home": {
-      "title": "About me - Haley",
-      "description": "Haley's personal homepage, projects, tools, and notes."
+      "title": "About me - Aurelian",
+      "description": "Aurelian's personal homepage, projects, tools, and notes."
     },
     "deeperIntro": {
-      "title": "A deeper self-portrait - Kitten Haley",
+      "title": "A deeper self-portrait - Kitten Aurelian",
       "description": "A field report on reading, games, life, and identity."
     },
     "fursona": {
-      "title": "Duxin's fursona profile - Haley",
+      "title": "Duxin's fursona profile - Aurelian",
       "description": "Duxin's appearance, personality, background, and beliefs."
     },
     "portfolio": {
-      "title": "Portfolio - Haley",
+      "title": "Portfolio - Aurelian",
       "description": "A collection of poetry, reading notes, and original writing."
     },
     "projects": {
-      "title": "Projects - Haley",
+      "title": "Projects - Aurelian",
       "description": "A collection of frontend tools and backend applications."
     },
     "software": {
-      "title": "Software recommendations - Kitten Haley",
+      "title": "Software recommendations - Kitten Aurelian",
       "description": "A curated list of useful software for development and daily life."
     },
     "captureScreen": {
-      "title": "Web snapshot generator - Haley",
+      "title": "Web snapshot generator - Aurelian",
       "description": "Load a webpage and export a PNG snapshot."
     },
     "colorConverter": {
-      "title": "Color converter - Haley",
+      "title": "Color converter - Aurelian",
       "description": "Convert color formats and build accessible color palettes."
     },
     "editor": {
-      "title": "Fluent Code Editor - Haley",
+      "title": "Fluent Code Editor - Aurelian",
       "description": "An online code editor with language support, file I/O, and themes."
     },
     "readerCard": {
-      "title": "Reader card generator - Haley",
+      "title": "Reader card generator - Aurelian",
       "description": "Create beautiful reading cards and export them as high-resolution images."
     }
   },
   "pageHeaders": {
     "deeperIntro": {
       "eyebrow": "⚠️ Pause here · Signal connected ⚠️",
-      "title": "Haley · A deeper self-portrait",
+      "title": "Aurelian · A deeper self-portrait",
       "description": "A field report from a tabby cat."
     },
     "fursona": {
@@ -121,9 +121,9 @@
       "evening": "Good evening, human. The moon is calling this cat.",
       "night": "Good night, human. May your dreams be full of warm naps."
     },
-    "title": "Haley (Creeper32767)",
+    "title": "Aurelian (Creeper32767)",
     "bio": "An optimistic pessimist, who is determined to be a good cat.",
-    "introduction": "Hello, traveller! This is Haley Herzog (you can also call me Kitten, or just call me Kitty in person).",
+    "introduction": "Hello, traveller! This is Aurelian Herzog (you can also call me Kitten, or just call me Kitty in person).",
     "introductionMore": "I'm absolutely passionate about two things: connecting with amazing people like you and the incredible world of coding. There's something magical about bringing ideas to life, line by line, and building innovative solutions that can make a real difference. I truly believe that through collaboration and the power of code, we can create a better, more connected world for everyone. Whether you're a seasoned developer or just starting your coding journey, I'd be thrilled to team up, share knowledge, and build something wonderful together. Let's combine our creativity and skills to turn our dreams into reality and leave our very own warm pawprints on the world. Let's code together and build the future!",
     "technicalAnalysis": "GitHub technical analysis",
     "languagesTitle": "Common languages",
@@ -191,10 +191,10 @@
       "tang-poetry": "Tang poetry",
       "yuan-poetry": "Yuan poetry"
     },
-    "detailSeoTitle": "{title} - {collection} - Haley",
-    "detailSeoDescription": "Read Haley's work, “{title}”.",
-    "collectionSeoTitle": "{title} - Portfolio - Haley",
-    "collectionSeoDescription": "Browse Haley's {title} collection, with {count} works.",
+    "detailSeoTitle": "{title} - {collection} - Aurelian",
+    "detailSeoDescription": "Read Aurelian's work, “{title}”.",
+    "collectionSeoTitle": "{title} - Portfolio - Aurelian",
+    "collectionSeoDescription": "Browse Aurelian's {title} collection, with {count} works.",
     "collections": {
       "books": {
         "title": "Books",

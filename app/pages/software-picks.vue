@@ -263,13 +263,14 @@ function actionLabel(software: Software): string {
 
       <div class="flex flex-col gap-10">
         <section v-for="section in sections" :id="section.id" :key="section.id" class="flex flex-col">
-          <div class="mb-10 flex items-baseline gap-3 border-b border-border pb-4">
+          <div v-reveal class="mb-10 flex items-baseline gap-3 border-b border-border pb-4">
             <h2 class="text-3xl font-bold">{{ section.title }}</h2>
             <span class="text-sm font-normal text-muted">{{ section.subtitle }}</span>
           </div>
 
           <div class="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-6">
-            <article v-for="software in section.items" :key="software.name"
+            <article v-for="(software, index) in section.items" :key="software.name"
+              v-reveal="Math.min(index, 6) * 50"
               class="flex h-full flex-col rounded-2xl border border-border bg-background/60 p-6 shadow-sm backdrop-blur transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-1 hover:border-primary/35 hover:shadow-lg">
               <div class="flex flex-1 flex-col">
                 <div

@@ -75,7 +75,7 @@ useSiteSeo();
 
     <div class="mx-auto w-full max-w-6xl max-lg:order-4">
       <div class="grid grid-cols-1 gap-12 lg:grid-cols-2">
-        <article v-for="collection in collections" :key="collection.key"
+        <article v-for="(collection, index) in collections" :key="collection.key" v-reveal="index * 90"
           class="group flex flex-col rounded-2xl border border-border bg-background/60 p-6 shadow-sm backdrop-blur transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-1 hover:border-primary/35 hover:shadow-lg sm:p-8">
           <div class="mb-8 flex items-center justify-between">
             <div

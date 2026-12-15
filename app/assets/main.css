@@ -194,11 +194,9 @@
   body {
     margin: 0;
     background-color: var(--app-background);
-    background-image: radial-gradient(
-      circle at 8% 0%,
-      color-mix(in oklch, var(--app-primary) 8%, transparent),
-      transparent 28rem
-    );
+    background-image: radial-gradient(circle at 8% 0%,
+        color-mix(in oklch, var(--app-primary) 8%, transparent),
+        transparent 28rem);
     color: var(--app-foreground);
     font-family:
       "Noto Sans SC",
@@ -233,6 +231,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+
     html.theme-transition,
     html.theme-transition * {
       transition-duration: 0.01ms;
@@ -275,22 +274,140 @@
 
   .portfolio-placeholder {
     background:
-      radial-gradient(
-        circle at 30% 20%,
+      radial-gradient(circle at 30% 20%,
         color-mix(in oklch, var(--app-primary) 22%, transparent),
-        transparent 42%
-      ),
+        transparent 42%),
       color-mix(in oklch, var(--app-primary) 7%, var(--app-background));
   }
 
   .detail-hero {
     background:
-      radial-gradient(
-        circle at 70% 30%,
+      radial-gradient(circle at 70% 30%,
         color-mix(in oklch, var(--app-primary) 28%, transparent),
-        transparent 45%
-      ),
+        transparent 45%),
       color-mix(in oklch, var(--app-primary) 8%, var(--app-background));
+  }
+
+  /* 滚动渐进呈现：由 v-reveal 指令在元素进入视口时触发 */
+  .reveal {
+    --reveal-distance: 1.5rem;
+    --reveal-duration: 640ms;
+    --reveal-delay: 0ms;
+  }
+
+  .reveal.reveal-pending {
+    opacity: 0;
+    transform: translateY(var(--reveal-distance));
+  }
+
+  .reveal.reveal-visible {
+    animation: reveal-rise var(--reveal-duration) cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay) both;
+  }
+
+  /* 点击反馈：颜色像波纹一样从点击点扩散，并被裁切在被点击的容器内 */
+  .click-wave-layer {
+    /* 内核波纹的固定半径 */
+    --click-core-radius: 60px;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .click-wave {
+    position: absolute;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+        color-mix(in oklch, var(--app-wheat-gold) 12%, transparent) 0%,
+        color-mix(in oklch, var(--app-wheat-gold) 22%, transparent) 55%,
+        color-mix(in oklch, var(--app-wheat-gold) 42%, transparent) 72%,
+        transparent 100%);
+    opacity: 0;
+    animation: click-wave 1200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  /* 第二圈：更明显的暖金色，只扩散到固定的 60px 半径 */
+  .click-wave--core {
+    width: calc(var(--click-core-radius) * 2);
+    height: calc(var(--click-core-radius) * 2);
+    background: radial-gradient(circle,
+        color-mix(in oklch, var(--app-primary) 60%, transparent) 0%,
+        color-mix(in oklch, var(--app-primary) 46%, transparent) 58%,
+        color-mix(in oklch, var(--app-primary) 30%, transparent) 74%,
+        transparent 100%);
+    animation: click-core-wave 1000ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+
+    .reveal,
+    .reveal.reveal-pending,
+    .reveal.reveal-visible {
+      opacity: 1;
+      transform: none;
+      animation: none;
+    }
+
+    .click-wave,
+    .click-wave--core {
+      animation: none;
+      opacity: 0;
+    }
+  }
+}
+
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--reveal-distance));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes click-wave {
+  0% {
+    transform: scale(0.05);
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 0.9;
+  }
+
+  62% {
+    opacity: 0.55;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes click-core-wave {
+  0% {
+    transform: scale(0.04);
+    opacity: 0;
+  }
+
+  8% {
+    opacity: 1;
+  }
+
+  60% {
+    opacity: 0.85;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 0;
   }
 }
 
@@ -298,4 +415,62 @@
 ::view-transition-new(root) {
   animation-duration: 650ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  *,
+  *::before,
+  *::after {
+    cursor: url("/cursor-paw.svg") 16 16, url("/cursor-paw.png") 32 32, auto;
+  }
+
+  a,
+  button,
+  summary,
+  label,
+  [role="button"],
+  [role="link"],
+  [role="menuitem"],
+  [role="option"],
+  [role="tab"],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"],
+  input[type="file"],
+  input[type="color"],
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"] {
+    cursor: url("/cursor-paw.svg") 16 16, url("/cursor-paw.png") 32 32, pointer;
+  }
+
+  input:is([type="text"],
+    [type="search"],
+    [type="email"],
+    [type="url"],
+    [type="tel"],
+    [type="password"],
+    [type="number"],
+    [type="date"],
+    [type="datetime-local"],
+    [type="month"],
+    [type="time"],
+    [type="week"]),
+  textarea,
+  [contenteditable="true"],
+  [contenteditable=""],
+  .cm-content {
+    cursor: text;
+  }
+
+  .cursor-wait {
+    cursor: wait;
+  }
+
+  [disabled],
+  [aria-disabled="true"],
+  .cursor-not-allowed {
+    cursor: not-allowed;
+  }
 }
