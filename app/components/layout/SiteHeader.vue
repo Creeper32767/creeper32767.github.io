@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { RouteLocationRaw } from "vue-router";
 import {
   Settings20Regular,
@@ -89,6 +89,19 @@ function runNavigationItem(item: NavigationItem) {
   void navigateTo(item.to);
 }
 
+const hasOpenedPanel = ref(false);
+const hasOpenedCommand = ref(false);
+
+function togglePanel() {
+  isPanelOpen.value = !isPanelOpen.value;
+  if (isPanelOpen.value) hasOpenedPanel.value = true;
+}
+
+// 命令面板与移动端导航面板首次打开时才加载对应 chunk
+watch(isCommandOpen, (open) => {
+  if (open) hasOpenedCommand.value = true;
+});
+
 function onGlobalKeydown(event: KeyboardEvent) {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
     event.preventDefault();
@@ -118,7 +131,7 @@ onBeforeUnmount(() => {
               </AvatarImage>
               <AvatarFallback class="bg-primary/10 text-sm font-semibold text-primary">H</AvatarFallback>
             </Avatar>
-            <span class="text-lg font-bold tracking-tight">Creeper32767</span>
+            <span class="text-lg font-bold tracking-tight">Aurelian</span>
           </NuxtLink>
         </slot>
       </div>
@@ -173,7 +186,7 @@ onBeforeUnmount(() => {
           <TooltipTrigger as-child>
             <Button variant="ghost" size="icon" type="button"
               :aria-label="t(isPanelOpen ? 'navigation.closePanel' : 'navigation.openPanel')"
-              :aria-expanded="isPanelOpen" aria-controls="site-navigation-panel" @click="isPanelOpen = !isPanelOpen">
+              :aria-expanded="isPanelOpen" aria-controls="site-navigation-panel" @click="togglePanel">
               <Navigation20Filled class="size-5" aria-hidden="true" />
             </Button>
           </TooltipTrigger>
@@ -181,21 +194,11 @@ onBeforeUnmount(() => {
         </Tooltip>
       </div>
     </nav>
-    <LayoutSiteNavigationPanel :items="navigationItems" :open="isPanelOpen" @close="isPanelOpen = false" />
+    <LazyLayoutSiteNavigationPanel v-if="hasOpenedPanel" :items="navigationItems" :open="isPanelOpen"
+      @close="isPanelOpen = false" />
 
-    <!-- 站内搜索（Ctrl / ⌘ + K） -->
-    <CommandDialog v-model:open="isCommandOpen" :title="t('navigation.searchLabel')"
-      :description="t('navigation.searchPlaceholder')">
-      <CommandInput :placeholder="t('navigation.searchPlaceholder')" />
-      <CommandList>
-        <CommandEmpty>{{ t("navigation.searchEmpty") }}</CommandEmpty>
-        <CommandGroup v-for="group in commandGroups" :key="group.title" :heading="t(group.title)">
-          <CommandItem v-for="item in group.items" :key="`${item.section}-${item.label}`" :value="t(item.label)"
-            @select="runNavigationItem(item)">
-            {{ t(item.label) }}
-          </CommandItem>
-        </CommandGroup>
-      </CommandList>
-    </CommandDialog>
+    <!-- 站内搜索（Ctrl / ⌘ + K），首次打开时才加载命令面板 -->
+    <LazyLayoutSiteCommandPalette v-if="hasOpenedCommand" v-model:open="isCommandOpen" :groups="commandGroups"
+      @select="runNavigationItem" />
   </header>
 </template>

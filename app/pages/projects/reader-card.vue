@@ -1,8 +1,20 @@
 <script setup lang="ts">
 import { CalendarLtr16Regular, ChevronDown20Regular } from "@ntkrnl64/fluentui-vue-icons";
-import { parseDate } from "@internationalized/date";
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, ref, shallowRef, watch } from "vue";
 import { toast } from "vue-sonner";
+
+type ParseDate = typeof import("@internationalized/date").parseDate;
+const parseDateFn = shallowRef<ParseDate>();
+
+// 日期工具与日历组件都按需加载，避免进入页面首屏时下载完整日期库
+onMounted(async () => {
+  try {
+    const { parseDate } = await import("@internationalized/date");
+    parseDateFn.value = parseDate;
+  } catch (error) {
+    console.error("Failed to load date utilities:", error);
+  }
+});
 
 const { t, locale } = useI18n();
 
@@ -89,8 +101,10 @@ const formattedDate = computed(() => {
 
 const cardDate = computed({
   get: () => {
+    if (!parseDateFn.value) return undefined;
+
     try {
-      return parseDate(state.value.date);
+      return parseDateFn.value(state.value.date);
     } catch {
       return undefined;
     }
@@ -530,7 +544,8 @@ async function exportCard() {
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent class="w-auto p-0">
-                  <Calendar v-model="cardDate" :locale="locale" />
+                  <LazyCalendar v-if="parseDateFn" v-model="cardDate" :locale="locale" />
+                  <Skeleton v-else class="h-72 w-64" />
                 </PopoverContent>
               </Popover>
             </Field>
@@ -562,7 +577,8 @@ async function exportCard() {
               <Textarea id="card-quote" v-model="state.quote" rows="5" class="resize-y leading-relaxed" />
             </Field>
             <div class="mt-4 rounded-lg border border-border">
-              <button type="button" class="flex w-full items-center justify-between px-3 py-2 text-left text-sm font-medium"
+              <button type="button"
+                class="flex w-full items-center justify-between px-3 py-2 text-left text-sm font-medium"
                 :aria-expanded="showExamples" aria-controls="recommended-examples"
                 @click="showExamples = !showExamples">
                 推荐示例（{{ examples.length }}）
@@ -579,7 +595,8 @@ async function exportCard() {
                         class="h-auto min-h-24 flex-col items-start justify-start gap-2 whitespace-normal px-3 py-3 text-left"
                         type="button" @click="loadExample(example)">
                         <span class="line-clamp-3 text-xs leading-relaxed">{{ example.quote }}</span>
-                        <span class="text-[11px] font-normal text-muted">{{ example.book }} · {{ example.author }}</span>
+                        <span class="text-[11px] font-normal text-muted">{{ example.book }} · {{ example.author
+                          }}</span>
                       </Button>
                     </div>
                   </div>
@@ -762,6 +779,7 @@ async function exportCard() {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .recommendations-enter-active,
   .recommendations-leave-active {
     transition: none;

@@ -47,6 +47,30 @@ const localizedPortfolioRoutes = portfolioRoutes.flatMap((route) =>
   i18nLocalePrefixes.map((locale) => `/${locale}${route}`),
 );
 
+// 这些依赖按需加载，不能被 vendor 分组提前合并到首屏 chunk
+const lazyDependencyMarkers = [
+  "pinyin-pro",
+  "@codemirror",
+  "@lezer",
+  "codemirror",
+  "vue-codemirror",
+  "style-mod",
+  "w3c-keyname",
+  "crelt",
+  "@internationalized",
+  "@nuxt/content",
+  "@sqlite.org",
+  "sqlite3",
+  "vue-sonner",
+];
+
+const isLazyDependency = (id: string) =>
+  lazyDependencyMarkers.some(
+    (marker) =>
+      id.includes(`node_modules/${marker}`) ||
+      id.includes(`node_modules\\${marker}`),
+  );
+
 export default defineNuxtConfig({
   ssr: true,
   watchers: {
@@ -180,6 +204,60 @@ export default defineNuxtConfig({
         "reka-ui",
         "vue-codemirror",
       ],
+    },
+
+    build: {
+      rolldownOptions: {
+        output: {
+          // 把共享入口 chunk 按依赖域拆成更小的 vendor chunk，避免单个 chunk 超过 500 kB
+          codeSplitting: {
+            groups: [
+              {
+                name: "vue-vendor",
+                test: /node_modules[\\/](?:vue|vue-router|vue-demi|@vue|unhead|@unhead)[\\/]/,
+                priority: 40,
+              },
+              {
+                name: "i18n-vendor",
+                test: /node_modules[\\/](?:@intlify|intl-messageformat|@formatjs|@nuxtjs[\\/]i18n)[\\/]/,
+                priority: 35,
+              },
+              {
+                name: "ui-vendor",
+                test: /node_modules[\\/](?:reka-ui|@floating-ui|@vueuse|@radix-ui)[\\/]/,
+                priority: 30,
+                minShareCount: 2,
+              },
+              {
+                name: "nuxt-vendor",
+                test: (id) =>
+                  /node_modules[\\/](?:nuxt|@nuxt|@nuxtjs)[\\/]/.test(id) &&
+                  !id.includes("node_modules/@nuxt/content"),
+                priority: 25,
+              },
+              {
+                name: "icons-vendor",
+                test: /node_modules[\\/]@ntkrnl64[\\/]fluentui-vue-icons[\\/]/,
+                priority: 25,
+                minShareCount: 2,
+              },
+              {
+                name: "state-vendor",
+                test: /node_modules[\\/]pinia[\\/]/,
+                priority: 25,
+              },
+              {
+                name: "vendor",
+                test: (id) =>
+                  id.includes("node_modules") && !isLazyDependency(id),
+                priority: 10,
+                minShareCount: 2,
+                maxSize: 300_000,
+              },
+            ],
+          },
+        },
+      },
     },
   },
 });

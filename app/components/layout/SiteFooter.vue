@@ -55,7 +55,7 @@ const socialLinks = [
               </AvatarImage>
               <AvatarFallback class="bg-primary/10 text-sm font-semibold text-primary">H</AvatarFallback>
             </Avatar>
-            Creeper32767
+            <span>渡昕 Aurelian</span>
           </NuxtLink>
           <p class="mt-4 max-w-xl text-sm leading-7 text-muted">
             {{ t("footer.introduction") }}

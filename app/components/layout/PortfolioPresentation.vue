@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { pinyin } from "pinyin-pro";
-import { toast } from "vue-sonner";
 
 interface Passage {
   id: string;
@@ -32,6 +30,39 @@ const props = withDefaults(defineProps<{
 
 const { t } = useI18n();
 
+type PinyinModule = typeof import("pinyin-pro");
+
+// pinyin-pro 体积较大，仅在存在篇目时于客户端按需加载；
+// 加载前用首字符 / 标题排序作为回退，加载完成后自动重新分组。
+const pinyinModule = shallowRef<PinyinModule>();
+let pinyinLoadPromise: Promise<void> | undefined;
+
+function ensurePinyin() {
+  if (!import.meta.client || pinyinModule.value || pinyinLoadPromise) return;
+
+  pinyinLoadPromise = import("pinyin-pro")
+    .then((module) => {
+      pinyinModule.value = module;
+    })
+    .catch((error) => {
+      console.error("Failed to load pinyin-pro:", error);
+    })
+    .finally(() => {
+      pinyinLoadPromise = undefined;
+    });
+}
+
+onMounted(() => {
+  if (props.passages.length) ensurePinyin();
+});
+
+watch(
+  () => props.passages.length,
+  (length) => {
+    if (length > 0) ensurePinyin();
+  },
+);
+
 const collator = new Intl.Collator("zh-CN", {
   sensitivity: "base",
   numeric: true,
@@ -42,18 +73,27 @@ const getPassageInitial = (title: string) => {
   const latinInitial = trimmedTitle.match(/[A-Za-z]/)?.[0];
   if (latinInitial) return latinInitial.toUpperCase();
 
-  const firstPinyin = pinyin(trimmedTitle, {
-    pattern: "first",
-    toneType: "none",
-  }).trim().match(/[A-Za-z]/)?.[0];
-  return firstPinyin?.toUpperCase() ?? "#";
+  const pinyinFn = pinyinModule.value?.pinyin;
+  if (pinyinFn) {
+    const firstPinyin = pinyinFn(trimmedTitle, {
+      pattern: "first",
+      toneType: "none",
+    }).trim().match(/[A-Za-z]/)?.[0];
+    if (firstPinyin) return firstPinyin.toUpperCase();
+  }
+
+  return Array.from(trimmedTitle)[0]?.toUpperCase() ?? "#";
 };
 
-const getPassagePinyin = (title: string) =>
-  pinyin(title, {
-    toneType: "none",
-    separator: "",
-  });
+const getPassagePinyin = (title: string) => {
+  const pinyinFn = pinyinModule.value?.pinyin;
+  return pinyinFn
+    ? pinyinFn(title, {
+      toneType: "none",
+      separator: "",
+    })
+    : title;
+};
 
 const passageGroups = computed(() => {
   const sorted = [...props.passages].sort((a, b) => {
@@ -91,6 +131,9 @@ function openPassageInNewTab(passage: Passage) {
 }
 
 async function copyPassageLink(passage: Passage) {
+  // 仅在真正复制链接时加载 toast 库，避免其进入作品集页面首屏 chunk
+  const { toast } = await import("vue-sonner");
+
   try {
     await navigator.clipboard.writeText(getPassageUrl(passage));
     toast.success(t("navigation.linkCopied"));

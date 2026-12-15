@@ -7,8 +7,6 @@ useHead(useLocaleHead());
 
 // 切换主题时给 <html> 添加临时 theme-transition 类，让颜色变化有平滑过渡动画
 const colorMode = useColorMode();
-// 模板中 ref 会自动解包，但比较时显式取值可避免 ColorModeInstance 与 string 的类型冲突
-const isDark = computed(() => colorMode.value === "dark");
 const themeTransitionDuration = 250;
 let themeTransitionTimeout: number | undefined;
 
@@ -32,6 +30,25 @@ watch(
     }, themeTransitionDuration);
   },
 );
+
+// 首屏绘制后再加载全局 Toaster，避免 vue-sonner 进入初始请求
+const toasterReady = ref(false);
+
+onMounted(() => {
+  if ("requestIdleCallback" in window) {
+    window.requestIdleCallback(
+      () => {
+        toasterReady.value = true;
+      },
+      { timeout: 2000 },
+    );
+    return;
+  }
+
+  globalThis.setTimeout(() => {
+    toasterReady.value = true;
+  }, 600);
+});
 </script>
 
 <template>
@@ -41,7 +58,7 @@ watch(
       <NuxtPage />
       <HeroTransitionLayer />
     </LayoutDefault>
-    <!-- 全局 toast：跟随 @nuxtjs/color-mode 的实际生效主题 -->
-    <Toaster :theme="isDark ? 'dark' : 'light'" position="top-center" rich-colors close-button />
+    <!-- 全局 toast：空闲时挂载，渲染器再按需加载；主题在组件内跟随 color-mode -->
+    <CommonAppToaster v-if="toasterReady" />
   </TooltipProvider>
 </template>

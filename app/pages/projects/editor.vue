@@ -1,20 +1,7 @@
 <script setup lang="ts">
 import { DocumentArrowUp20Regular, DocumentSave20Regular, Delete20Regular } from "@ntkrnl64/fluentui-vue-icons";
-import { Codemirror } from "vue-codemirror";
-import { basicSetup } from "codemirror";
-import { EditorView } from "@codemirror/view";
 import type { ViewUpdate } from "@codemirror/view";
 import type { EditorState, Extension } from "@codemirror/state";
-import { oneDark } from "@codemirror/theme-one-dark";
-
-// 语言包导入
-import { javascript } from "@codemirror/lang-javascript";
-import { python } from "@codemirror/lang-python";
-import { html } from "@codemirror/lang-html";
-import { css } from "@codemirror/lang-css";
-import { cpp } from "@codemirror/lang-cpp";
-import { java } from "@codemirror/lang-java";
-import { markdown } from "@codemirror/lang-markdown";
 
 const { t } = useI18n();
 
@@ -52,63 +39,126 @@ const currentLanguage = computed(
 const colorMode = useColorMode();
 const isDark = computed(() => colorMode.value === "dark");
 
-// 自定义基础主题：保持背景透明以融入外部卡片容器，并统一些字体样式
-const editorTheme = EditorView.theme({
-  "&": {
-    height: "100%",
-    backgroundColor: "transparent",
-  },
-  "&.cm-focused": {
-    outline: "none",
-  },
-  ".cm-scroller": {
-    fontFamily:
-      "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
-    lineHeight: "1.65",
-    fontSize: "0.875rem",
-  },
-  ".cm-content": {
-    padding: "14px 0",
-  },
-  // 让行号背景透明，颜色跟随外部主题的 muted-foreground
-  ".cm-gutters": {
-    backgroundColor: "transparent",
-    borderRight: "none",
-    color: "hsl(var(--muted-foreground))",
-  },
-});
+// CodeMirror 核心、主题与语言包全部按需动态加载，避免进入编辑器页首屏 chunk
+type CodemirrorComponent = typeof import("vue-codemirror").Codemirror;
 
-// 各语言对应的 CodeMirror 语言包实例（模块级缓存，避免重复创建）
-const langExtensions: Record<string, Extension> = {
-  javascript: javascript(),
-  python: python(),
-  html: html(),
-  css: css(),
-  "text/x-csrc": cpp(),
-  "text/x-c++src": cpp(),
-  "text/x-java": java(),
-  markdown: markdown(),
+const Codemirror = shallowRef<CodemirrorComponent>();
+const basicSetup = shallowRef<Extension>();
+const oneDark = shallowRef<Extension>();
+const editorTheme = shallowRef<Extension>();
+const currentLangExtension = shallowRef<Extension>();
+const editorLoading = ref(true);
+const editorLoadError = ref("");
+
+const languageLoaders: Record<string, () => Promise<Extension>> = {
+  javascript: () => import("@codemirror/lang-javascript").then((module) => module.javascript()),
+  python: () => import("@codemirror/lang-python").then((module) => module.python()),
+  html: () => import("@codemirror/lang-html").then((module) => module.html()),
+  css: () => import("@codemirror/lang-css").then((module) => module.css()),
+  "text/x-csrc": () => import("@codemirror/lang-cpp").then((module) => module.cpp()),
+  "text/x-c++src": () => import("@codemirror/lang-cpp").then((module) => module.cpp()),
+  "text/x-java": () => import("@codemirror/lang-java").then((module) => module.java()),
+  markdown: () => import("@codemirror/lang-markdown").then((module) => module.markdown()),
 };
 
-// 动态计算扩展项
+const languageCache = new Map<string, Extension>();
+let languageRequestId = 0;
+
+async function loadLanguage(value: string) {
+  const loader = languageLoaders[value];
+  const requestId = ++languageRequestId;
+
+  if (!loader) {
+    currentLangExtension.value = undefined;
+    return;
+  }
+
+  const cached = languageCache.get(value);
+  if (cached) {
+    currentLangExtension.value = cached;
+    return;
+  }
+
+  try {
+    const extension = await loader();
+    languageCache.set(value, extension);
+    if (requestId === languageRequestId) {
+      currentLangExtension.value = extension;
+    }
+  } catch (error) {
+    if (requestId === languageRequestId) {
+      currentLangExtension.value = undefined;
+      updateStatus("语言包加载失败");
+    }
+    console.error("CodeMirror language load failed:", error);
+  }
+}
+
+// 拼装顺序：基础功能 -> 暗色主题(可选) -> 自定义透明样式 -> 语言包
 const extensions = computed<Extension[]>(() => {
-  const langExt = langExtensions[language.value];
+  const base: Extension[] = [];
 
-  // 拼装顺序：基础功能 -> 暗色主题(可选) -> 自定义透明样式 -> 语言包
-  // 把 editorTheme 放在 oneDark 后面，确保背景透明的自定义样式能覆盖暗色主题的默认背景
-  const baseExt = [basicSetup];
+  if (basicSetup.value) base.push(basicSetup.value);
+  if (isDark.value && oneDark.value) base.push(oneDark.value);
+  if (editorTheme.value) base.push(editorTheme.value);
+  if (currentLangExtension.value) base.push(currentLangExtension.value);
 
-  if (isDark.value) {
-    baseExt.push(oneDark);
+  return base;
+});
+
+async function loadEditor() {
+  if (Codemirror.value) return;
+
+  editorLoading.value = true;
+  editorLoadError.value = "";
+
+  try {
+    const [codemirrorModule, viewModule, themeModule, componentModule] = await Promise.all([
+      import("codemirror"),
+      import("@codemirror/view"),
+      import("@codemirror/theme-one-dark"),
+      import("vue-codemirror"),
+    ]);
+
+    basicSetup.value = codemirrorModule.basicSetup;
+    oneDark.value = themeModule.oneDark;
+    editorTheme.value = viewModule.EditorView.theme({
+      "&": {
+        height: "100%",
+        backgroundColor: "transparent",
+      },
+      "&.cm-focused": {
+        outline: "none",
+      },
+      ".cm-scroller": {
+        fontFamily:
+          "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
+        lineHeight: "1.65",
+        fontSize: "0.875rem",
+      },
+      ".cm-content": {
+        padding: "14px 0",
+      },
+      // 让行号背景透明，颜色跟随外部主题的 muted-foreground
+      ".cm-gutters": {
+        backgroundColor: "transparent",
+        borderRight: "none",
+        color: "hsl(var(--muted-foreground))",
+      },
+    });
+
+    await loadLanguage(language.value);
+    Codemirror.value = componentModule.Codemirror;
+  } catch (error) {
+    editorLoadError.value = "编辑器加载失败，请检查网络后重试。";
+    console.error("CodeMirror load failed:", error);
+  } finally {
+    editorLoading.value = false;
   }
+}
 
-  baseExt.push(editorTheme);
-
-  if (langExt) {
-    baseExt.push(langExt);
-  }
-
-  return baseExt;
+watch(language, (value) => {
+  if (Codemirror.value) void loadLanguage(value);
 });
 
 function updateCursorFromState(state: EditorState) {
@@ -207,9 +257,10 @@ function handleLanguageChange(value: unknown) {
   updateStatus(`已切换到: ${currentLanguage.value}`);
 }
 
-// 初始化时挂载全局快捷键
+// 初始化时挂载全局快捷键，并在客户端按需加载编辑器
 onMounted(() => {
   window.addEventListener("keydown", handleKeydown);
+  void loadEditor();
 });
 
 onUnmounted(() => {
@@ -236,7 +287,7 @@ onUnmounted(() => {
             <Button @click="saveFile">
               <DocumentSave20Regular /> 下载
             </Button>
-            <input ref="fileInput" class="hidden" type="file" @change="handleFileUpload" >
+            <input ref="fileInput" class="hidden" type="file" @change="handleFileUpload">
           </div>
           <Button class="flex ml-auto" @click="requestClear">
             <Delete20Regular /> 清空
@@ -264,12 +315,20 @@ onUnmounted(() => {
           </Field>
         </div>
 
-        <!-- 代码编辑区（CodeMirror 6） -->
+        <!-- 代码编辑区（CodeMirror 6，按需动态加载） -->
         <div class="flex min-h-112 flex-1 flex-col overflow-hidden bg-muted/40">
-          <ClientOnly>
-            <Codemirror v-model="code" :extensions="extensions" placeholder="开始编写代码..." :indent-with-tab="true"
-              :tab-size="4" :autofocus="true" class="flex-1" @ready="handleReady" @update="handleUpdate" />
-          </ClientOnly>
+          <div v-if="editorLoading" class="flex flex-1 items-center justify-center gap-2 text-sm text-muted">
+            <Spinner class="size-4" aria-hidden="true" />
+            正在加载编辑器…
+          </div>
+          <div v-else-if="editorLoadError"
+            class="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-sm text-muted">
+            <p>{{ editorLoadError }}</p>
+            <Button variant="outline" size="sm" type="button" @click="loadEditor">重试</Button>
+          </div>
+          <Codemirror v-else-if="Codemirror" v-model="code" :extensions="extensions" placeholder="开始编写代码..."
+            :indent-with-tab="true" :tab-size="4" :autofocus="true" class="flex-1" @ready="handleReady"
+            @update="handleUpdate" />
         </div>
 
         <!-- 状态栏 -->
