@@ -909,7 +909,7 @@ function clearPaste() {
                 {{ contrastResult.ratio.toFixed(2) }}<span class="text-base font-medium text-muted"> : 1</span>
               </p>
               <Badge variant="secondary" class="mt-2 px-3 py-1 text-sm font-semibold"
-                :class="contrastResult.level === 'fail' ? 'bg-red-500/10 text-red-600' : 'bg-green-500/10 text-green-600'">
+                :class="contrastResult.level === 'fail' ? 'bg-destructive/10 text-destructive' : 'bg-success/10 text-success'">
                 {{ contrastResult.level === "fail" ? "未达 AA" : `${contrastResult.level} 通过` }}
               </Badge>
             </div>
@@ -928,14 +928,14 @@ function clearPaste() {
                 <p class="text-xs text-muted">{{ check.threshold }}</p>
               </div>
               <Badge variant="secondary" class="px-2.5 py-1 text-xs font-semibold"
-                :class="check.passed ? 'bg-green-500/10 text-green-600' : 'bg-red-500/10 text-red-600'">
+                :class="check.passed ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'">
                 {{ check.passed ? "通过" : "未通过" }}
               </Badge>
             </div>
           </div>
           <p class="text-xs text-muted">对比度按不透明颜色计算，忽略 Alpha 通道。</p>
         </template>
-        <div v-else class="rounded-lg border border-red-500/30 bg-red-500/5 px-3 py-2 text-sm text-red-600"
+        <div v-else class="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
           role="status">
           无法解析颜色，请检查前景色和背景色输入格式。
         </div>

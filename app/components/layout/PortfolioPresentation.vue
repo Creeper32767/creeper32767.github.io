@@ -160,7 +160,7 @@ async function copyPassageLink(passage: Passage) {
               class="mb-4 space-y-2 max-lg:flex max-lg:max-h-30 max-lg:flex-wrap max-lg:gap-x-2 max-lg:gap-y-1 max-lg:overflow-y-auto max-lg:pr-1 scrollbar-thin">
               <li v-for="group in passageGroups" :key="group.initial" class="max-lg:w-full">
                 <div class="mb-1 flex items-center gap-2 max-lg:mb-0 max-lg:inline-flex max-lg:align-middle">
-                  <span class="text-[0.65rem] font-bold text-primary">{{ group.initial }}</span>
+                  <span class="text-[0.65rem] font-bold text-primary-ink">{{ group.initial }}</span>
                   <span class="h-px flex-1 bg-border max-lg:hidden" />
                 </div>
                 <ul class="space-y-1 max-lg:flex max-lg:flex-wrap max-lg:gap-x-1 max-lg:gap-y-1">
@@ -169,8 +169,8 @@ async function copyPassageLink(passage: Passage) {
                       <ContextMenuTrigger as-child>
                         <NuxtLink :to="passage.url" target="_self"
                           :aria-current="passage.id === props.currentId ? 'page' : undefined"
-                          class="block wrap-anywhere border-l-2 border-transparent px-2 py-1.5 text-[0.8rem] leading-normal text-muted transition-[color,border-color] duration-150 hover:border-primary hover:text-primary max-lg:rounded-full max-lg:border max-lg:px-[0.65rem] max-lg:py-1.5"
-                          :class="{ 'border-primary text-primary': passage.id === props.currentId }">
+                          class="block wrap-anywhere border-l-2 border-transparent px-2 py-1.5 text-[0.8rem] leading-normal text-muted transition-[color,border-color] duration-150 hover:border-primary hover:text-primary-ink max-lg:rounded-full max-lg:border max-lg:px-[0.65rem] max-lg:py-1.5"
+                          :class="{ 'border-primary text-primary-ink': passage.id === props.currentId }">
                           {{ passage.title }}
                         </NuxtLink>
                       </ContextMenuTrigger>
@@ -227,7 +227,7 @@ async function copyPassageLink(passage: Passage) {
               <ul class="space-y-2.5 max-lg:flex max-lg:flex-wrap max-lg:gap-2">
                 <li v-for="heading in props.headings" :key="heading.id">
                   <Badge as="a" :href="`#${heading.id}`" variant="outline" target="_self"
-                    class="max-w-full wrap-anywhere px-2.5 py-1.5 text-[0.75rem] font-normal leading-normal text-muted hover:border-primary hover:text-primary max-lg:text-[0.8rem]"
+                    class="max-w-full wrap-anywhere px-2.5 py-1.5 text-[0.75rem] font-normal leading-normal text-muted hover:border-primary hover:text-primary-ink max-lg:text-[0.8rem]"
                     :class="heading.level >= 3 ? 'lg:ml-2' : ''">
                     {{ heading.title }}
                   </Badge>

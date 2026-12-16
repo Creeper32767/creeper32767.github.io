@@ -129,7 +129,7 @@ const sections: ProjectSection[] = [
               class="flex h-full flex-col rounded-2xl border border-border bg-background/60 p-6 shadow-sm backdrop-blur transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-1 hover:border-primary/35 hover:shadow-lg">
               <div class="flex flex-1 flex-col">
                 <div
-                  class="mb-6 flex h-16 w-16 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary"
+                  class="mb-6 flex h-16 w-16 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary-ink"
                   aria-hidden="true">
                   <component :is="projectIcons[project.icon as keyof typeof projectIcons]" class="size-8" />
                 </div>

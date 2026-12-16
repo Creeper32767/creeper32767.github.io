@@ -8,6 +8,7 @@
   --app-surface: oklch(97.3% 0.04 90);
   --app-surface-2: oklch(93.3% 0.06 90);
   --app-surface-3: oklch(96.4% 0.07 95);
+  --app-portfolio-card: oklch(98.6% 0.025 90);
   --app-foreground: oklch(31.6% 0.04 55);
   --app-muted: oklch(48.7% 0.05 65);
   --app-border: oklch(83.5% 0.08 85);
@@ -15,14 +16,16 @@
   --app-primary: oklch(78.4% 0.14 70);
   --app-primary-hover: oklch(71.8% 0.15 65);
   --app-primary-border: oklch(55.5% 0.14 55);
+  --app-primary-ink: oklch(49% 0.14 65);
   --app-on-primary: oklch(24.2% 0.03 70);
   --app-link: oklch(35.5% 0.08 240);
   --app-link-hover: oklch(45.2% 0.09 240);
   --app-focus: oklch(35.5% 0.08 240);
   --app-decor: oklch(62.5% 0.11 65);
   --app-badge-pink-bg: oklch(79.7% 0.12 10 / 0.2);
-  --app-badge-pink-border: oklch(79.7% 0.12 10);
-  --app-badge-pink-text: oklch(57.4% 0.15 15);
+  --app-paw-pink: oklch(79.7% 0.12 10);
+  --app-badge-pink-border: oklch(62% 0.14 15);
+  --app-badge-pink-text: oklch(48% 0.15 15);
   --app-wheat-highlight: oklch(93.5% 0.14 95);
   --app-wheat-gold: oklch(82.4% 0.11 85);
   --app-wheat-brown: oklch(62.5% 0.11 65);
@@ -43,15 +46,16 @@
   --muted-foreground: var(--app-muted);
   --accent: var(--app-surface-3);
   --accent-foreground: var(--app-foreground);
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: oklch(0.54 0.23 27);
+  --success: oklch(48% 0.12 150);
   --border: var(--app-border);
-  --input: var(--app-border);
+  --input: var(--app-border-strong);
   --ring: var(--app-focus);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
+  --chart-1: var(--app-wheat-brown);
+  --chart-2: var(--app-link);
+  --chart-3: var(--app-badge-pink-text);
+  --chart-4: var(--app-primary-hover);
+  --chart-5: var(--app-wheat-gold);
   --sidebar: var(--app-surface);
   --sidebar-foreground: var(--app-foreground);
   --sidebar-primary: var(--app-primary);
@@ -68,6 +72,7 @@
   --app-surface: oklch(27.9% 0.02 70);
   --app-surface-2: oklch(33.1% 0.03 70);
   --app-surface-3: oklch(30.2% 0.03 70);
+  --app-portfolio-card: oklch(30% 0.025 70);
   --app-foreground: oklch(93.3% 0.06 90);
   --app-muted: oklch(79.6% 0.05 80);
   --app-border: oklch(34.2% 0.04 65);
@@ -75,12 +80,14 @@
   --app-primary: oklch(78.4% 0.14 70);
   --app-primary-hover: oklch(84.2% 0.13 75);
   --app-primary-border: oklch(90.9% 0.13 90);
+  --app-primary-ink: oklch(84.2% 0.13 75);
   --app-on-primary: oklch(24.2% 0.03 70);
   --app-link: oklch(79.6% 0.1 230);
   --app-link-hover: oklch(86.5% 0.08 230);
   --app-focus: oklch(79.6% 0.1 230);
   --app-decor: oklch(90.9% 0.13 90);
   --app-badge-pink-bg: oklch(79.7% 0.12 10 / 0.15);
+  --app-paw-pink: oklch(79.7% 0.12 10);
   --app-badge-pink-border: oklch(79.7% 0.12 10);
   --app-badge-pink-text: oklch(79.7% 0.12 10);
   --app-wheat-highlight: oklch(90.9% 0.13 90);
@@ -104,13 +111,14 @@
   --accent-foreground: var(--app-foreground);
   --destructive: oklch(0.704 0.191 22.216);
   --border: var(--app-border);
-  --input: var(--app-border);
+  --input: var(--app-border-strong);
   --ring: var(--app-focus);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
+  --success: oklch(78% 0.12 150);
+  --chart-1: var(--app-wheat-gold);
+  --chart-2: var(--app-link);
+  --chart-3: var(--app-badge-pink-border);
+  --chart-4: var(--app-primary-hover);
+  --chart-5: var(--app-decor);
   --sidebar: var(--app-surface);
   --sidebar-foreground: var(--app-foreground);
   --sidebar-primary: var(--app-primary);
@@ -126,16 +134,19 @@
   --color-surface: var(--app-surface);
   --color-surface-2: var(--app-surface-2);
   --color-surface-3: var(--app-surface-3);
+  --color-portfolio-card: var(--app-portfolio-card);
   --color-ink: var(--app-foreground);
   --color-line: var(--app-border);
   --color-line-strong: var(--app-border-strong);
   --color-on-primary: var(--app-on-primary);
+  --color-primary-ink: var(--app-primary-ink);
   --color-primary-border: var(--app-primary-border);
   --color-link: var(--app-link);
   --color-link-hover: var(--app-link-hover);
   --color-focus: var(--app-focus);
   --color-decor: var(--app-decor);
   --color-badge-pink-bg: var(--app-badge-pink-bg);
+  --color-paw-pink: var(--app-paw-pink);
   --color-badge-pink-border: var(--app-badge-pink-border);
   --color-badge-pink-text: var(--app-badge-pink-text);
   --color-wheat-highlight: var(--app-wheat-highlight);
@@ -165,6 +176,7 @@
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-destructive: var(--destructive);
+  --color-success: var(--success);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -182,6 +194,20 @@
   --font-heading: var(--font-sans);
   --radius-card: 1.25rem;
   --shadow-warm: 0 12px 32px rgb(59 42 26 / 10%);
+}
+
+@utility paper-texture {
+  background-image:
+    radial-gradient(circle at 20% 30%, color-mix(in oklch, var(--app-wheat-brown) 8%, transparent) 0 1.5px, transparent 1.5px),
+    radial-gradient(circle at 70% 60%, color-mix(in oklch, var(--app-wheat-brown) 6%, transparent) 0 1.5px, transparent 1.5px);
+  background-size: 42px 42px, 64px 64px;
+}
+
+@utility paper-texture-dark {
+  background-image:
+    radial-gradient(circle at 20% 30%, color-mix(in oklch, var(--app-wheat-gold) 5%, transparent) 0 1.5px, transparent 1.5px),
+    radial-gradient(circle at 70% 60%, color-mix(in oklch, var(--app-wheat-gold) 3%, transparent) 0 1.5px, transparent 1.5px);
+  background-size: 42px 42px, 64px 64px;
 }
 
 @layer base {
@@ -261,7 +287,7 @@
   }
 
   .page-eyebrow {
-    @apply mb-3 text-sm font-semibold tracking-[0.12em] text-primary uppercase;
+    @apply mb-3 text-sm font-semibold tracking-[0.12em] text-primary-ink uppercase;
   }
 
   .page-title {
@@ -422,7 +448,7 @@
   *,
   *::before,
   *::after {
-    cursor: url("/cursor-paw.svg") 16 16, url("/cursor-paw.png") 32 32, auto;
+    cursor: url("/cursor-paw.svg") 16 16, url("/cursor-paw.png") 16 16, auto;
   }
 
   a,
@@ -442,7 +468,7 @@
   input[type="button"],
   input[type="submit"],
   input[type="reset"] {
-    cursor: url("/cursor-paw.svg") 16 16, url("/cursor-paw.png") 32 32, pointer;
+    cursor: url("/cursor-paw.svg") 16 16, url("/cursor-paw.png") 16 16, pointer;
   }
 
   input:is([type="text"],

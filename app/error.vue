@@ -106,19 +106,19 @@ function retry() {
 
     <main class="relative z-10 flex flex-1 items-center justify-center px-6 py-12 text-center">
       <section class="max-w-2xl" role="alert" aria-live="polite">
-        <div class="relative flex items-center justify-center text-primary">
+        <div class="relative flex items-center justify-center text-primary-ink">
           <span class="block w-full text-9xl font-bold tabular-nums leading-none tracking-widest sm:text-[10rem]">
             {{ statusCode }}
           </span>
           <Button variant="ghost" size="icon" type="button" tabindex="0"
-            class="group absolute right-[calc(50%-12em)] top-0 border-0 bg-transparent p-0 text-primary sm:right-[calc(50%-14em)]"
+            class="group absolute right-[calc(50%-12em)] top-0 border-0 bg-transparent p-0 text-primary-ink sm:right-[calc(50%-14em)]"
             aria-label="Error details">
             <QuestionCircle24Filled class="size-6 transition-transform group-hover:scale-110 group-focus:scale-110"
               aria-hidden="true" />
             <span
               class="error-tooltip pointer-events-none absolute right-0 top-full mt-2 w-[min(18rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-background/95 p-4 text-left text-sm font-normal leading-6 tracking-normal text-foreground opacity-0 shadow-xl group-hover:opacity-100 group-focus:opacity-100 sm:-right-10"
               role="tooltip">
-              <strong class="block text-primary">{{ message }}</strong>
+              <strong class="block text-primary-ink">{{ message }}</strong>
               <span class="mt-1 block text-muted">{{ hint }}</span>
             </span>
           </Button>

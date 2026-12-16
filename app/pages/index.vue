@@ -37,10 +37,10 @@ onMounted(() => {
             <NuxtImg src="/images/aurelian-avatar.webp" alt="Aurelian Avatar" width="96" height="96" preset="avatar"
               class="aspect-square size-full object-cover" />
           </AvatarImage>
-          <AvatarFallback class="bg-primary/10 text-2xl font-semibold text-primary">H</AvatarFallback>
+          <AvatarFallback class="bg-primary/10 text-2xl font-semibold text-primary-ink">H</AvatarFallback>
         </Avatar>
         <ClientOnly>
-          <span class="mb-3 rounded bg-primary/5 p-2 text-xs font-bold tracking-[0.04em] text-primary">{{ t(greetingKey)
+          <span class="mb-3 rounded bg-primary/5 p-2 text-xs font-bold tracking-[0.04em] text-primary-ink">{{ t(greetingKey)
           }}</span>
           <template #fallback>
             <Skeleton class="mb-3 h-8 w-32" />
@@ -97,7 +97,7 @@ onMounted(() => {
               <NuxtImg src="/images/aurelian-avatar.webp" alt="Aurelian Avatar" width="96" height="96" preset="avatar"
                 class="aspect-square size-full object-cover" />
             </AvatarImage>
-            <AvatarFallback class="bg-primary/10 text-2xl font-semibold text-primary">H</AvatarFallback>
+            <AvatarFallback class="bg-primary/10 text-2xl font-semibold text-primary-ink">H</AvatarFallback>
           </Avatar>
           <div>
             <h3 class="text-xl font-semibold">{{ t("home.title") }}</h3>
@@ -126,7 +126,7 @@ onMounted(() => {
               <NuxtImg src="/images/cosmo-avatar.webp" alt="SMS-COSMO Avatar" width="96" height="96" preset="avatar"
                 class="aspect-square size-full object-cover" />
             </AvatarImage>
-            <AvatarFallback class="bg-primary/10 text-2xl font-semibold text-primary">S</AvatarFallback>
+            <AvatarFallback class="bg-primary/10 text-2xl font-semibold text-primary-ink">S</AvatarFallback>
           </Avatar>
           <div>
             <h3 class="text-xl font-semibold">SMS-COSMO</h3>

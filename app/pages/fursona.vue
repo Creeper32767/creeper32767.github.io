@@ -118,7 +118,7 @@ const appearanceDetails: Detail[] = [
 
       <section id="introduction" v-reveal
         class="rounded-2xl border border-border bg-background/60 p-6 shadow-sm backdrop-blur sm:p-8">
-        <p class="mb-3 text-sm font-semibold tracking-wide text-primary">引·言 · Greeting & Self-Intro</p>
+        <p class="mb-3 text-sm font-semibold tracking-wide text-primary-ink">引·言 · Greeting & Self-Intro</p>
         <h2 class="text-2xl font-bold sm:text-3xl">猫的自我介绍</h2>
         <div class="mt-6 space-y-4 leading-8 text-muted">
           <p>你好，小伙伴 ~ 这里是渡昕，是一只（并不）普通的虎斑猫哦 oω&lt;。</p>
@@ -141,7 +141,7 @@ const appearanceDetails: Detail[] = [
             <figcaption class="mt-3 text-center text-sm text-muted">头像 · 暖橘色虎斑猫</figcaption>
           </figure>
           <div>
-            <p class="mb-3 text-sm font-semibold tracking-wide text-primary">🎨 外·貌 · Appearance & Visuals</p>
+            <p class="mb-3 text-sm font-semibold tracking-wide text-primary-ink">🎨 外·貌 · Appearance & Visuals</p>
             <h2 class="text-2xl font-bold sm:text-3xl">视觉印象</h2>
             <div class="mt-6 grid gap-4 sm:grid-cols-3">
               <article v-for="detail in appearanceDetails" :key="detail.title"
@@ -157,8 +157,9 @@ const appearanceDetails: Detail[] = [
       <section class="mt-10 grid gap-6 md:grid-cols-2">
         <article v-for="(section, index) in sections" :id="section.id" :key="section.id" v-reveal="index * 80"
           class="rounded-2xl border border-border bg-background/60 p-6 shadow-sm backdrop-blur sm:p-8">
-          <p class="mb-3 text-sm font-semibold tracking-wide text-primary">{{ section.icon }} {{ section.title }} · {{
-            section.subtitle }}</p>
+          <p class="mb-3 text-sm font-semibold tracking-wide text-primary-ink">{{ section.icon }} {{ section.title }} ·
+            {{
+              section.subtitle }}</p>
           <h2 class="text-2xl font-bold">{{ section.title === "性·格" ? "灵魂侧写" : section.subtitle.split(" · ")[0] }}</h2>
           <ul class="mt-6 space-y-5">
             <li v-for="detail in section.details" :key="detail.title" class="border-l-2 border-primary/30 pl-4">

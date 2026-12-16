@@ -10,6 +10,7 @@ export const badgeVariants = cva(
       variant: {
         default:
           "border-transparent bg-primary text-primary-foreground [a&]:hover:bg-primary/90",
+        paw: "border-badge-pink-border bg-badge-pink-bg text-badge-pink-text [a&]:hover:bg-badge-pink-border/20",
         secondary:
           "border-transparent bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90",
         destructive:
@@ -19,7 +20,7 @@ export const badgeVariants = cva(
       },
     },
     defaultVariants: {
-      variant: "default",
+      variant: "paw",
     },
   },
 );

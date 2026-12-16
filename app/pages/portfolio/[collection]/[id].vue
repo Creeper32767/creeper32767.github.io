@@ -101,10 +101,10 @@ useSiteSeo({
     { label: t('portfolio.title'), href: localePath('/portfolio') },
     { label: collectionTitle, href: localePath(`/portfolio/${collection}`) },
     { label: title },
-  ]" :passages="passages" :current-id="id" :headings="headings">
+  ]" :passages="passages" :current-id="id" :headings="headings" class="paper-texture dark:paper-texture-dark">
     <template #header>
       <AspectRatio :ratio="2 / 1"
-        class="detail-hero mx-auto mb-8 flex w-full items-center justify-center overflow-hidden rounded-2xl max-lg:order-1"
+        class="detail-hero mx-auto mb-8 flex w-full items-center justify-center overflow-hidden rounded-2xl border border-line dark:border-line-strong max-lg:order-1"
         :data-shared-id="sharedHeroId">
         <div
           class="text-[clamp(5rem,16vw,10rem)] font-bold text-[color-mix(in_srgb,var(--app-primary)_24%,transparent)]"
@@ -140,7 +140,7 @@ useSiteSeo({
             </div>
           </div>
           <section v-if="metadata.length || tags.length" v-reveal
-            class="mb-8 rounded-xl border border-border p-5">
+            class="mb-8 rounded-xl border border-line bg-surface/75 p-5 shadow-(--shadow-warm) dark:border-line-strong">
             <h2 class="mb-4 text-lg font-semibold">{{ t("portfolio.metadata") }}</h2>
             <dl v-if="metadata.length" class="grid gap-3 sm:grid-cols-2">
               <div v-for="item in metadata" :key="item.label">
@@ -149,8 +149,8 @@ useSiteSeo({
               </div>
             </dl>
             <div v-if="tags.length" class="mt-4 flex flex-wrap gap-2">
-              <Badge v-for="tag in tags" :key="tag" variant="secondary"
-                class="border-badge-pink-border bg-badge-pink-bg px-2.5 py-1 font-semibold leading-none tracking-wide text-badge-pink-text">
+              <Badge v-for="tag in tags" :key="tag" variant="paw"
+                class="px-2.5 py-1 font-semibold leading-none tracking-wide">
                 {{ tagLabel(tag) }}
               </Badge>
             </div>

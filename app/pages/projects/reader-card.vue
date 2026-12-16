@@ -586,7 +586,7 @@ async function exportCard() {
             <div class="border-t border-border pt-6">
               <div class="mb-3 flex items-center justify-between gap-3">
                 <h2 class="text-lg font-semibold">阅读内容</h2>
-                <Button variant="ghost" size="sm" class="shrink-0 text-primary hover:text-primary"
+                <Button variant="ghost" size="sm" class="shrink-0 text-primary-ink hover:text-primary-ink"
                   @click="loadRandomExample">
                   加载随机示例
                 </Button>

@@ -79,11 +79,11 @@ useSiteSeo();
           class="group flex flex-col rounded-2xl border border-border bg-background/60 p-6 shadow-sm backdrop-blur transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-1 hover:border-primary/35 hover:shadow-lg sm:p-8">
           <div class="mb-8 flex items-center justify-between">
             <div
-              class="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-lg font-bold text-primary">
+              class="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-lg font-bold text-primary-ink">
               <component :is="collectionIcons[collection.key]" class="size-6" aria-hidden="true" />
             </div>
             <!-- 移除 ClientOnly，让 SSR 直接渲染正确的数量，避免闪烁 -->
-            <Badge variant="secondary">
+            <Badge variant="paw">
               <BookOpen16Filled class="size-4" aria-hidden="true" />
               {{ t("portfolio.count", { count: collection.count }) }}
             </Badge>

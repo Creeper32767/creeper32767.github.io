@@ -96,7 +96,7 @@ const socialLinks: SocialLink[] = [
                 <NuxtImg src="/images/aurelian-avatar.webp" alt="Aurelian Avatar" width="96" height="96" preset="avatar"
                   class="aspect-square size-full object-cover" />
               </AvatarImage>
-              <AvatarFallback class="bg-primary/10 text-sm font-semibold text-primary">H</AvatarFallback>
+              <AvatarFallback class="bg-primary/10 text-sm font-semibold text-primary-ink">H</AvatarFallback>
             </Avatar>
             <span>渡昕 Aurelian</span>
           </NuxtLink>
@@ -105,7 +105,7 @@ const socialLinks: SocialLink[] = [
           </p>
           <div class="mt-5 flex flex-wrap gap-2">
             <NuxtLink v-for="link in socialLinks" :key="link.href"
-              class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border text-muted transition-colors hover:border-primary/40 hover:text-primary"
+              class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border text-muted transition-colors hover:border-primary/40 hover:text-primary-ink"
               :href="link.href" :target="link.external === false ? undefined : '_blank'"
               :rel="link.external === false ? undefined : 'noopener noreferrer'" :aria-label="link.label"
               :title="link.label">
@@ -119,7 +119,7 @@ const socialLinks: SocialLink[] = [
           <ItemGroup class="mt-4 grid grid-cols-2 items-start gap-3 sm:flex sm:flex-col"
             :aria-label="t('footer.sitemap')">
             <Item v-for="link in siteLinks" :key="link.label" size="sm" class="p-0">
-              <NuxtLink :to="link.to" class="text-sm text-muted transition-colors hover:text-primary">
+              <NuxtLink :to="link.to" class="text-sm text-muted transition-colors hover:text-primary-ink">
                 {{ t(link.label) }}
               </NuxtLink>
             </Item>
@@ -131,7 +131,7 @@ const socialLinks: SocialLink[] = [
           <ItemGroup class="mt-4 grid grid-cols-2 items-start gap-3 sm:flex sm:flex-col"
             :aria-label="t('footer.toolsAndContent')">
             <Item v-for="link in contentLinks" :key="link.label" size="sm" class="p-0">
-              <NuxtLink :to="link.to" class="text-sm text-muted transition-colors hover:text-primary">
+              <NuxtLink :to="link.to" class="text-sm text-muted transition-colors hover:text-primary-ink">
                 {{ t(link.label) }}
               </NuxtLink>
             </Item>
@@ -142,7 +142,7 @@ const socialLinks: SocialLink[] = [
           <h2 class="text-sm font-semibold tracking-wide text-foreground">{{ t("footer.siteInfo") }}</h2>
           <ItemGroup class="mt-4 grid grid-cols-2 items-baseline gap-3 text-sm text-muted sm:flex sm:flex-col">
             <NuxtLink
-              class="inline-flex items-center gap-1 whitespace-nowrap rounded-lg transition-colors hover:text-primary"
+              class="inline-flex items-center gap-1 whitespace-nowrap rounded-lg transition-colors hover:text-primary-ink"
               to="https://github.com/Creeper32767/creeper32767.github.io" target="_blank" rel="noopener noreferrer">{{
                 t("footer.source") }}
               <Open16Regular class="inline size-4" aria-hidden="true" />

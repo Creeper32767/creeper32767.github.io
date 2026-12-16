@@ -103,7 +103,7 @@ function itemDelay(index: number): string {
       class="flex h-dvh w-4/5 max-w-md flex-col overflow-hidden border-l border-border bg-background/95 p-5 backdrop-blur-xl sm:w-2/5">
       <SheetHeader class="border-b border-border p-0 pb-3">
         <SheetTitle class="flex items-center gap-2 text-lg">
-          <Navigation16Filled class="size-6 text-primary" aria-hidden="true" />
+          <Navigation16Filled class="size-6 text-primary-ink" aria-hidden="true" />
           {{ t("navigation.panelTitle") }}
         </SheetTitle>
         <SheetDescription class="sr-only">{{ t("navigation.panelTitle") }}</SheetDescription>
@@ -120,9 +120,9 @@ function itemDelay(index: number): string {
                 class="navigation-item rounded-xl p-0" :class="{ 'navigation-item-current': item.isCurrent }"
                 :style="{ '--item-delay': itemDelay(item.animationIndex) }">
                 <NuxtLink class="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-muted
-                  hover:bg-muted/20 hover:text-primary" :to="item.to"
+                  hover:bg-muted/20 hover:text-primary-ink" :to="item.to"
                   :aria-current="item.isCurrent ? 'page' : undefined" @click="emit('close')">
-                  <ItemMedia variant="icon" class="navigation-item-icon text-primary">
+                  <ItemMedia variant="icon" class="navigation-item-icon text-primary-ink">
                     <component :is="resolveIcon(item.icon)" aria-hidden="true" />
                   </ItemMedia>
                   <ItemContent>
@@ -139,9 +139,9 @@ function itemDelay(index: number): string {
         <Item v-for="item in navigation.externals" :key="`${item.label}-${item.animationIndex}`" size="sm"
           class="navigation-item rounded-xl p-0" :style="{ '--item-delay': itemDelay(item.animationIndex) }">
           <NuxtLink class="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-muted
-            hover:bg-muted/20 hover:text-primary" :to="String(item.to)" target="_blank" rel="noopener noreferrer"
+            hover:bg-muted/20 hover:text-primary-ink" :to="String(item.to)" target="_blank" rel="noopener noreferrer"
             @click="emit('close')">
-            <ItemMedia variant="icon" class="navigation-item-icon text-primary">
+            <ItemMedia variant="icon" class="navigation-item-icon text-primary-ink">
               <component :is="resolveIcon(item.icon)" aria-hidden="true" />
             </ItemMedia>
             <ItemContent>

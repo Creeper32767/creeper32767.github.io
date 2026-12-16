@@ -160,7 +160,7 @@ onBeforeUnmount(() => {
           </h2>
           <ul class="mt-6 grid gap-5 sm:grid-cols-2">
             <li v-for="item in section.items" :key="item.title" :class="cardItemClass">
-              <h3 class="font-semibold text-primary">{{ item.title }}</h3>
+              <h3 class="font-semibold text-primary-ink">{{ item.title }}</h3>
               <p class="mt-2 leading-7 text-muted whitespace-pre-line">{{ item.description }}</p>
             </li>
           </ul>
@@ -192,7 +192,7 @@ onBeforeUnmount(() => {
           <p class="mt-3 text-muted">这里有我的一点小秘密，有些公开广播，有些只留给懂我的同类。</p>
           <ul class="mt-6 grid gap-5 sm:grid-cols-2">
             <li v-for="channel in channels" :key="channel.title" :class="cardItemClass">
-              <h3 class="font-semibold text-primary">{{ channel.title }}</h3>
+              <h3 class="font-semibold text-primary-ink">{{ channel.title }}</h3>
               <p class="mt-2 leading-7 text-muted">{{ channel.description }}</p>
             </li>
           </ul>
@@ -205,7 +205,7 @@ onBeforeUnmount(() => {
           <div class="mt-5 space-y-2 text-muted">
             <p>格式 Credit：<code class="rounded-md bg-foreground/10 px-1.5 py-0.5 font-mono text-sm">不可导</code></p>
             <p>鸣谢：<code class="rounded-md bg-foreground/10 px-1.5 py-0.5 font-mono text-sm">硫酰氯喵</code></p>
-            <p class="font-semibold text-primary">期待与你在某个频率产生回响。🐾</p>
+            <p class="font-semibold text-primary-ink">期待与你在某个频率产生回响。🐾</p>
           </div>
         </section>
       </div>

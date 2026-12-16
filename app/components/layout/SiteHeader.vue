@@ -129,7 +129,7 @@ onBeforeUnmount(() => {
                 <NuxtImg preload src="/images/aurelian-avatar.webp" alt="Creeper32767 Logo" width="96" height="96"
                   preset="avatar" class="aspect-square size-full object-cover" />
               </AvatarImage>
-              <AvatarFallback class="bg-primary/10 text-sm font-semibold text-primary">H</AvatarFallback>
+              <AvatarFallback class="bg-primary/10 text-sm font-semibold text-primary-ink">H</AvatarFallback>
             </Avatar>
             <span class="text-lg font-bold tracking-tight">Aurelian</span>
           </NuxtLink>
@@ -155,7 +155,7 @@ onBeforeUnmount(() => {
         <Popover v-model:open="isSettingsPanelOpen">
           <PopoverTrigger as-child>
             <Button variant="ghost" size="icon" type="button"
-              class="text-muted hover:bg-primary/10 hover:text-primary sm:hidden"
+              class="text-muted hover:bg-primary/10 hover:text-primary-ink sm:hidden"
               :aria-label="t(isSettingsPanelOpen ? 'navigation.closeSettings' : 'navigation.openSettings')"
               :title="t(isSettingsPanelOpen ? 'navigation.closeSettings' : 'navigation.openSettings')">
               <span class="block transition-transform duration-250" :class="{ 'rotate-180': isSettingsPanelOpen }">
