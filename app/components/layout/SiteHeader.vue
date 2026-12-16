@@ -30,7 +30,7 @@ const props = withDefaults(
       { label: "footer.contentLinks.editor", to: "/projects/editor", icon: "code", section: "footer.toolsAndContent" },
       { label: "footer.contentLinks.readerCard", to: "/projects/reader-card", icon: "book", section: "footer.toolsAndContent" },
       { label: "footer.contentLinks.captureScreen", to: "/projects/capture-screen", icon: "apps", section: "footer.toolsAndContent" },
-      { label: "footer.contentLinks.colorConverter", to: "/projects/color-conventor", icon: "apps", section: "footer.toolsAndContent" },
+      { label: "footer.contentLinks.colorConverter", to: "/projects/color-convertor", icon: "apps", section: "footer.toolsAndContent" },
       {
         label: "navigation.github",
         to: "https://github.com/Creeper32767",

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Open16Regular } from "@ntkrnl64/fluentui-vue-icons";
+import type { BrandIconName } from "@/types/brand-icons";
 
 withDefaults(
   defineProps<{
@@ -32,12 +33,54 @@ const contentLinks = computed(() => [
   { label: "footer.contentLinks.editor", to: localePath("/projects/editor") },
   { label: "footer.contentLinks.readerCard", to: localePath("/projects/reader-card") },
   { label: "footer.contentLinks.captureScreen", to: localePath("/projects/capture-screen") },
-  { label: "footer.contentLinks.colorConverter", to: localePath("/projects/color-conventor") },
+  { label: "footer.contentLinks.colorConverter", to: localePath("/projects/color-convertor") },
 ]);
 
-const socialLinks = [
-  { label: "GitHub", href: "https://github.com/Creeper32767" },
-  { label: "X / Twitter", href: "https://x.com/ConsoleCreeper" },
+// 社交/联系入口与 deeper-intro 页「猫的通讯录」保持一致，统一用平台图标标记
+interface SocialLink {
+  label: string;
+  href: string;
+  icon: BrandIconName;
+  external?: boolean;
+}
+
+const socialLinks: SocialLink[] = [
+  {
+    label: "Email",
+    href: "mailto:creeper_console@outlook.com",
+    icon: "email",
+    external: false,
+  },
+  {
+    label: "Bilibili",
+    href: "https://space.bilibili.com/3546616696932529",
+    icon: "bilibili",
+  },
+  {
+    label: "YouTube",
+    href: "https://www.youtube.com/@FreedomDrones",
+    icon: "youtube",
+  },
+  {
+    label: "GitHub",
+    href: "https://github.com/Creeper32767",
+    icon: "github",
+  },
+  {
+    label: "X",
+    href: "https://x.com/ConsoleCreeper",
+    icon: "x",
+  },
+  {
+    label: "Fursuit.tv",
+    href: "https://fursuit.tv/@Creeper32767",
+    icon: "fursuit-tv",
+  },
+  {
+    label: "QQ",
+    href: "https://qm.qq.com/q/z0qbPFCvlK",
+    icon: "qq",
+  },
 ];
 </script>
 
@@ -62,10 +105,11 @@ const socialLinks = [
           </p>
           <div class="mt-5 flex flex-wrap gap-2">
             <NuxtLink v-for="link in socialLinks" :key="link.href"
-              class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-primary/40 hover:text-primary"
-              :href="link.href" target="_blank" rel="noopener noreferrer">
-              <span>{{ link.label }}</span>
-              <Open16Regular class="size-4 shrink-0" aria-hidden="true" />
+              class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border text-muted transition-colors hover:border-primary/40 hover:text-primary"
+              :href="link.href" :target="link.external === false ? undefined : '_blank'"
+              :rel="link.external === false ? undefined : 'noopener noreferrer'" :aria-label="link.label"
+              :title="link.label">
+              <CommonBrandIcon :name="link.icon" class="size-4" />
             </NuxtLink>
           </div>
         </div>
