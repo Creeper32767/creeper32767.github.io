@@ -17,7 +17,7 @@ const staticRoutes = [
   "/projects/editor",
   "/projects/reader-card",
   "/projects/capture-screen",
-  "/projects/color-conventor",
+  "/projects/color-convertor",
   "/software-picks",
   "/portfolio",
 ];

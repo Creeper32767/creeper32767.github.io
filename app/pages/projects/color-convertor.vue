@@ -84,6 +84,8 @@ const pasteFeedback = ref("等待输入…");
 const pasteStatus = ref("idle");
 const gradientStart = ref("#0078d4");
 const gradientEnd = ref("#00bcf2");
+type GradientType = "linear" | "radial" | "conic";
+const gradientType = ref<GradientType>("linear");
 const gradientAngle = ref(90);
 const sliderPopoverOpen = reactive<Record<SliderKey, boolean>>({
   r: false, g: false, b: false, h: false, s: false, l: false, a: false,
@@ -339,7 +341,15 @@ function wcagTextRating(ratio: number) {
 // Derived color values
 const hex = computed(() => rgbToHex(state.r, state.g, state.b));
 const rgba = computed(() => `rgba(${state.r}, ${state.g}, ${state.b}, ${state.a})`);
-const gradientCss = computed(() => `linear-gradient(${gradientAngle.value}deg, ${gradientStart.value}, ${gradientEnd.value})`);
+const gradientCss = computed(() => {
+  if (gradientType.value === "radial") {
+    return `radial-gradient(circle, ${gradientStart.value}, ${gradientEnd.value})`;
+  }
+  if (gradientType.value === "conic") {
+    return `conic-gradient(from ${gradientAngle.value}deg, ${gradientStart.value}, ${gradientEnd.value})`;
+  }
+  return `linear-gradient(${gradientAngle.value}deg, ${gradientStart.value}, ${gradientEnd.value})`;
+});
 const variations = computed<Variation[]>(() => [
   ...[0.75, 0.5, 0.25].map((factor) => ({
     r: Math.round(state.r + (255 - state.r) * factor),
@@ -404,6 +414,14 @@ const contrastResult = computed(() => {
     fgCss: `rgb(${fg.r}, ${fg.g}, ${fg.b})`,
     bgCss: `rgb(${bg.r}, ${bg.g}, ${bg.b})`,
   };
+});
+const contrastFgPicker = computed(() => {
+  const color = parseColor(contrastFg.value);
+  return color ? rgbToHex(clampChannel(color.r), clampChannel(color.g), clampChannel(color.b)) : null;
+});
+const contrastBgPicker = computed(() => {
+  const color = parseColor(contrastBg.value);
+  return color ? rgbToHex(clampChannel(color.r), clampChannel(color.g), clampChannel(color.b)) : null;
 });
 
 // Conversion helpers
@@ -672,9 +690,20 @@ function clearPaste() {
       <p class="page-description">{{ t("pageHeaders.colorConverter.description") }}</p>
     </header>
 
-    <main class="grid items-start gap-6 md:grid-cols-2">
+    <main class="grid items-start gap-5 md:grid-cols-2">
       <section class="overflow-hidden rounded-2xl border border-border bg-background/70 shadow-sm">
-        <div class="h-48" :style="{ backgroundColor: rgba }" />
+        <div class="relative h-48" :style="{ backgroundColor: rgba }">
+          <div class="absolute inset-x-4 top-4 flex items-center justify-between gap-3">
+            <span
+              class="rounded-full bg-background/85 px-3 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur">
+              颜色预览
+            </span>
+            <span
+              class="rounded-full bg-background/85 px-3 py-1 font-mono text-xs font-semibold text-foreground shadow-sm backdrop-blur">
+              {{ hex.toUpperCase() }}
+            </span>
+          </div>
+        </div>
         <div class="grid grid-cols-2 border-t border-border justify-items-center p-5 text-sm"
           :style="{ backgroundColor: rgba }">
           <span class="text-white drop-shadow">White Text</span>
@@ -683,28 +712,40 @@ function clearPaste() {
       </section>
 
       <section class="grid gap-4 rounded-2xl border border-border bg-background/70 p-6 shadow-sm">
-        <h2 class="text-lg font-semibold">视觉调色</h2>
-        <label class="grid cursor-pointer grid-cols-[auto_1fr] items-center gap-4 rounded-xl border border-input p-4">
-          <Input :value="hex" type="color" class="h-14 w-20 cursor-pointer rounded-lg border-0 bg-transparent"
+        <div>
+          <h2 class="text-lg font-semibold">视觉调色</h2>
+          <p class="mt-1 text-sm text-muted">直接选取颜色，实时更新预览与所有色彩数值。</p>
+        </div>
+        <label
+          class="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-xl border border-border bg-background/50 p-4 transition-colors hover:bg-background">
+          <Input :value="hex" type="color" aria-label="选择当前颜色"
+            class="h-14 w-20 cursor-pointer rounded-lg border border-border bg-background p-1"
             @input="handleColorInput" />
-          <span class="text-sm text-muted">点击选择颜色</span>
+          <span class="min-w-0">
+            <span class="block text-sm font-medium text-foreground">选择主颜色</span>
+            <span class="mt-1 block truncate font-mono text-sm text-muted">{{ hex.toUpperCase() }}</span>
+          </span>
         </label>
       </section>
 
       <section class="grid gap-5 rounded-2xl border border-border bg-background/70 p-6 shadow-sm">
-        <h2 class="text-lg font-semibold">颜色调整</h2>
-        <div v-for="group in sliderGroups" :key="group.title" class="grid gap-3">
-          <h3 class="text-sm font-medium">{{ group.title }}</h3>
+        <div>
+          <h2 class="text-lg font-semibold">颜色调整</h2>
+          <p class="mt-1 text-sm text-muted">拖动滑块微调，或点击数值输入精确值。</p>
+        </div>
+        <div v-for="group in sliderGroups" :key="group.title"
+          class="grid gap-3 rounded-xl border border-border bg-background/40 p-4">
+          <h3 class="text-sm font-semibold">{{ group.title }}</h3>
           <div v-for="item in group.items" :key="item.key"
-            class="grid grid-cols-[7rem_1fr_3rem] items-center gap-3 text-sm">
-            <span :id="`slider-label-${item.key}`">{{ item.label }}</span>
+            class="grid grid-cols-[6.5rem_minmax(0,1fr)_3.5rem] items-center gap-3 text-sm">
+            <span :id="`slider-label-${item.key}`" class="text-muted">{{ item.label }}</span>
             <Slider :model-value="[getSliderValue(item)]" :max="item.max" :step="1"
               :aria-labelledby="`slider-label-${item.key}`"
               @update:model-value="handleSliderUpdate(item.key, $event)" />
             <Popover :open="sliderPopoverOpen[item.key]" @update:open="sliderPopoverOpen[item.key] = $event">
               <PopoverTrigger as-child>
                 <button type="button"
-                  class="justify-self-end rounded-md px-1 py-0.5 text-right font-mono text-muted transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  class="justify-self-end rounded-md px-1.5 py-1 text-right font-mono text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   :aria-label="`调整 ${item.label}，当前值 ${getSliderDisplay(item)}${item.suffix}`"
                   @click="openSliderEditor(item)">
                   {{ getSliderDisplay(item) }}{{ item.suffix }}
@@ -728,17 +769,26 @@ function clearPaste() {
       </section>
 
       <section class="grid gap-4 rounded-2xl border border-border bg-background/70 p-6 shadow-sm">
-        <h2 class="text-lg font-semibold">色调变化</h2>
+        <div>
+          <h2 class="text-lg font-semibold">色调变化</h2>
+          <p class="mt-1 text-sm text-muted">选择色块应用到当前颜色，或复制对应 HEX 值。</p>
+        </div>
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div v-for="variation in variations" :key="variation.label" v-memo="[variation.r, variation.g, variation.b]"
-            class="group relative h-20 cursor-pointer rounded-lg p-2 text-xs text-white shadow-sm transition hover:-translate-y-0.5"
-            :style="{ backgroundColor: `rgb(${variation.r}, ${variation.g}, ${variation.b})` }"
-            :title="`点击应用：rgb(${variation.r}, ${variation.g}, ${variation.b})`" @click="selectVariation(variation)">
-            <span class="drop-shadow">{{ variation.label }}</span>
+            class="group relative overflow-hidden rounded-xl border border-border shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+            <button type="button" class="flex h-24 w-full flex-col justify-between p-3 text-left text-xs"
+              :class="relativeLuminance(variation.r, variation.g, variation.b) > 0.45 ? 'text-black' : 'text-white'"
+              :style="{ backgroundColor: `rgb(${variation.r}, ${variation.g}, ${variation.b})` }"
+              :aria-label="`应用 ${variation.label} ${rgbToHex(variation.r, variation.g, variation.b).toUpperCase()}`"
+              @click="selectVariation(variation)">
+              <span class="font-medium drop-shadow">{{ variation.label }}</span>
+              <span class="font-mono drop-shadow">{{ rgbToHex(variation.r, variation.g, variation.b).toUpperCase()
+                }}</span>
+            </button>
             <Button variant="ghost" size="icon-xs"
-              class="absolute right-1 bottom-1 rounded bg-black/20 text-white opacity-0 transition group-hover:opacity-100"
-              aria-label="复制 HEX" type="button"
-              @click.stop="copyValue(rgbToHex(variation.r, variation.g, variation.b).toUpperCase())">
+              class="absolute right-1 bottom-1 rounded bg-black/35 text-white transition-colors hover:bg-black/55"
+              :aria-label="`复制 ${rgbToHex(variation.r, variation.g, variation.b).toUpperCase()}`" type="button"
+              @click="copyValue(rgbToHex(variation.r, variation.g, variation.b).toUpperCase())">
               <Copy20Regular class="size-3.5" />
             </Button>
           </div>
@@ -746,21 +796,27 @@ function clearPaste() {
       </section>
 
       <section class="grid gap-4 rounded-2xl border border-border bg-background/70 p-6 shadow-sm">
-        <h2 class="text-lg font-semibold">颜色代码</h2>
+        <div>
+          <h2 class="text-lg font-semibold">颜色代码</h2>
+          <p class="mt-1 text-sm text-muted">查看、编辑或复制当前颜色的不同格式。</p>
+        </div>
         <div class="grid gap-4 sm:grid-cols-2">
-          <div v-for="output in outputValues" :key="output.key" v-memo="[output.value]" class="grid gap-2">
-            <label class="text-sm font-medium">{{ output.label }}</label>
+          <div v-for="output in outputValues" :key="output.key" v-memo="[output.value]"
+            class="grid gap-2 rounded-xl border border-border bg-background/40 p-3">
+            <label :for="`color-output-${output.key}`" class="text-xs font-semibold uppercase tracking-wide text-muted">
+              {{ output.label }}
+            </label>
             <InputGroup>
-              <InputGroupInput :value="output.value" :placeholder="output.placeholder" class="min-w-0 font-mono"
-                @change="handleOutputChange" @keydown.ctrl.enter.prevent="handleOutputChange"
-                @keydown.meta.enter.prevent="handleOutputChange" />
+              <InputGroupInput :id="`color-output-${output.key}`" :value="output.value"
+                :placeholder="output.placeholder" class="min-w-0 font-mono text-sm" @change="handleOutputChange"
+                @keydown.ctrl.enter.prevent="handleOutputChange" @keydown.meta.enter.prevent="handleOutputChange" />
               <InputGroupAddon align="inline-end">
                 <InputGroupButton variant="outline" @click="copyValue(output.value)">复制</InputGroupButton>
               </InputGroupAddon>
             </InputGroup>
           </div>
         </div>
-        <div class="grid gap-3 border-t border-border pt-5">
+        <div class="grid gap-3 rounded-xl border border-border bg-background/40 p-4">
           <h3 class="text-base font-semibold">应用自定义颜色</h3>
           <p class="text-sm leading-6 text-muted">
             粘贴 HEX、RGB、HSL、CMYK、OKLab、OKLCH 或 CSS 颜色代码，然后应用到预览和颜色调整。
@@ -768,92 +824,180 @@ function clearPaste() {
           <Input v-model="pasteValue" type="text" class="w-full" aria-label="粘贴颜色代码"
             placeholder="#0078d4 / rgb(0,120,212) / cmyk(100%,44%,0%,17%) / oklch(50% 0.144 240)"
             @input="handlePasteInput" @keydown.enter.prevent="applyPaste" />
-          <div class="grid grid-cols-[auto_auto_1fr] items-center gap-3">
+          <div class="flex flex-wrap items-center gap-2">
             <Button type="button" @click="applyPaste">应用颜色</Button>
             <Button variant="outline" type="button" @click="clearPaste">清空</Button>
-            <span class="text-sm text-muted">{{ pasteFeedback }}</span>
+            <span class="text-sm text-muted sm:ml-auto">{{ pasteFeedback }}</span>
           </div>
         </div>
       </section>
 
-      <section class="grid gap-4 rounded-2xl border border-border bg-background/70 p-6 shadow-sm">
-        <h2 class="text-lg font-semibold">WCAG 对比度</h2>
-        <div class="grid gap-3 sm:grid-cols-2">
-          <label class="grid gap-1 text-sm">
-            <span class="font-medium">前景色</span>
-            <Input v-model="contrastFg" type="text" class="font-mono" placeholder="#ffffff / oklch(...) / cmyk(...)" />
-          </label>
-          <label class="grid gap-1 text-sm">
-            <span class="font-medium">背景色</span>
-            <Input v-model="contrastBg" type="text" class="font-mono" placeholder="#000000 / oklch(...) / cmyk(...)" />
-          </label>
+      <section class="grid gap-5 rounded-2xl border border-border bg-background/70 p-6 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-semibold">WCAG 对比度</h2>
+            <p class="mt-1 text-sm text-muted">检查前景文字与背景之间的可读性。</p>
+          </div>
+          <span class="rounded-full border border-border bg-background/60 px-3 py-1 text-xs font-medium">
+            WCAG 2.x
+          </span>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <Button variant="outline" size="sm" type="button" @click="contrastFg = hex.toUpperCase()">
-            前景 = 当前颜色
-          </Button>
-          <Button variant="outline" size="sm" type="button" @click="contrastBg = hex.toUpperCase()">
-            背景 = 当前颜色
-          </Button>
+
+        <div
+          class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background/50 p-3">
+          <div class="flex items-center gap-3">
+            <span class="size-10 rounded-lg border border-border shadow-sm" :style="{ backgroundColor: hex }" />
+            <div>
+              <p class="text-xs text-muted">当前颜色</p>
+              <p class="font-mono text-sm font-semibold">{{ hex.toUpperCase() }}</p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <Button variant="outline" size="sm" type="button" @click="contrastFg = hex.toUpperCase()">
+              设为前景
+            </Button>
+            <Button variant="outline" size="sm" type="button" @click="contrastBg = hex.toUpperCase()">
+              设为背景
+            </Button>
+          </div>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div class="grid gap-3 rounded-xl border border-border p-4">
+            <div class="flex items-center justify-between">
+              <p class="text-sm font-semibold">前景色</p>
+              <span class="size-5 rounded border border-border"
+                :style="{ backgroundColor: contrastFgPicker ?? 'transparent' }" />
+            </div>
+            <div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2">
+              <Input :model-value="contrastFgPicker ?? '#ffffff'" type="color" :disabled="!contrastFgPicker"
+                aria-label="选择前景色"
+                class="h-9 w-12 cursor-pointer rounded border border-input disabled:cursor-not-allowed"
+                @update:model-value="contrastFg = String($event)" />
+              <Input v-model="contrastFg" type="text" aria-label="前景色 CSS 颜色值" class="font-mono"
+                placeholder="#ffffff / oklch(...) / cmyk(...)" />
+            </div>
+          </div>
+          <div class="grid gap-3 rounded-xl border border-border p-4">
+            <div class="flex items-center justify-between">
+              <p class="text-sm font-semibold">背景色</p>
+              <span class="size-5 rounded border border-border"
+                :style="{ backgroundColor: contrastBgPicker ?? 'transparent' }" />
+            </div>
+            <div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2">
+              <Input :model-value="contrastBgPicker ?? '#000000'" type="color" :disabled="!contrastBgPicker"
+                aria-label="选择背景色"
+                class="h-9 w-12 cursor-pointer rounded border border-input disabled:cursor-not-allowed"
+                @update:model-value="contrastBg = String($event)" />
+              <Input v-model="contrastBg" type="text" aria-label="背景色 CSS 颜色值" class="font-mono"
+                placeholder="#000000 / oklch(...) / cmyk(...)" />
+            </div>
+          </div>
         </div>
 
         <template v-if="contrastResult">
-          <div class="rounded-xl border border-border p-4"
-            :style="{ backgroundColor: contrastResult.bgCss, color: contrastResult.fgCss }">
-            <p class="text-2xl font-bold">Aa 示例文本</p>
-            <p class="mt-1 text-sm">正常文本 14px</p>
-            <p class="mt-1 text-lg font-bold">大号文本 18px Bold</p>
-          </div>
-          <div class="grid gap-2 text-sm">
-            <div class="flex items-center justify-between">
-              <span>对比度</span>
-              <span class="font-mono font-semibold">{{ contrastResult.ratio.toFixed(2) }} : 1</span>
+          <div
+            class="grid gap-4 rounded-xl border border-border bg-background/40 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+            <div class="rounded-lg border border-border px-4 py-5 text-center"
+              :style="{ backgroundColor: contrastResult.bgCss, color: contrastResult.fgCss }">
+              <p class="text-3xl font-bold">Aa</p>
+              <p class="mt-1 text-sm">正常文字预览</p>
             </div>
-            <div class="flex items-center justify-between">
-              <span>正常文本 AA（≥ 4.5:1）</span>
-              <span :class="contrastResult.aaNormal ? 'text-green-600' : 'text-red-500'">
-                {{ contrastResult.aaNormal ? "通过" : "未通过" }}
+            <div class="text-center sm:min-w-36 sm:text-right">
+              <p class="text-xs font-medium uppercase tracking-wide text-muted">对比度</p>
+              <p class="mt-1 font-mono text-3xl font-bold tabular-nums">
+                {{ contrastResult.ratio.toFixed(2) }}<span class="text-base font-medium text-muted"> : 1</span>
+              </p>
+              <span class="mt-2 inline-flex rounded-full px-3 py-1 text-sm font-semibold"
+                :class="contrastResult.level === 'fail' ? 'bg-red-500/10 text-red-600' : 'bg-green-500/10 text-green-600'">
+                {{ contrastResult.level === "fail" ? "未达 AA" : `${contrastResult.level} 通过` }}
               </span>
-            </div>
-            <div class="flex items-center justify-between">
-              <span>大号文本 AA（≥ 3:1）</span>
-              <span :class="contrastResult.aaLarge ? 'text-green-600' : 'text-red-500'">
-                {{ contrastResult.aaLarge ? "通过" : "未通过" }}
-              </span>
-            </div>
-            <div class="flex items-center justify-between">
-              <span>正常文本 AAA（≥ 7:1）</span>
-              <span :class="contrastResult.aaaNormal ? 'text-green-600' : 'text-red-500'">
-                {{ contrastResult.aaaNormal ? "通过" : "未通过" }}
-              </span>
-            </div>
-            <div class="flex items-center justify-between">
-              <span>大号文本 AAA（≥ 4.5:1）</span>
-              <span :class="contrastResult.aaaLarge ? 'text-green-600' : 'text-red-500'">
-                {{ contrastResult.aaaLarge ? "通过" : "未通过" }}
-              </span>
-            </div>
-            <div class="flex items-center justify-between">
-              <span>WCAG 等级</span>
-              <span class="font-semibold">{{ contrastResult.level }}</span>
             </div>
           </div>
-          <p class="text-xs text-muted">对比度基于不透明颜色计算，忽略 Alpha 通道。</p>
+
+          <div class="grid gap-2 sm:grid-cols-2">
+            <div v-for="check in [
+              { label: '正常文本 AA', threshold: '≥ 4.5:1', passed: contrastResult.aaNormal },
+              { label: '大号文本 AA', threshold: '≥ 3:1', passed: contrastResult.aaLarge },
+              { label: '正常文本 AAA', threshold: '≥ 7:1', passed: contrastResult.aaaNormal },
+              { label: '大号文本 AAA', threshold: '≥ 4.5:1', passed: contrastResult.aaaLarge },
+            ]" :key="check.label"
+              class="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2.5 text-sm">
+              <div>
+                <p class="font-medium">{{ check.label }}</p>
+                <p class="text-xs text-muted">{{ check.threshold }}</p>
+              </div>
+              <span class="rounded-full px-2.5 py-1 text-xs font-semibold"
+                :class="check.passed ? 'bg-green-500/10 text-green-600' : 'bg-red-500/10 text-red-600'">
+                {{ check.passed ? "通过" : "未通过" }}
+              </span>
+            </div>
+          </div>
+          <p class="text-xs text-muted">对比度按不透明颜色计算，忽略 Alpha 通道。</p>
         </template>
-        <p v-else class="text-sm text-red-500">无法解析颜色，请检查输入格式。</p>
+        <div v-else class="rounded-lg border border-red-500/30 bg-red-500/5 px-3 py-2 text-sm text-red-600"
+          role="status">
+          无法解析颜色，请检查前景色和背景色输入格式。
+        </div>
       </section>
 
       <section class="grid gap-5 rounded-2xl border border-border bg-background/70 p-6 shadow-sm md:col-span-2">
-        <h2 class="text-lg font-semibold">线性渐变生成器</h2>
-        <div class="h-24 rounded-xl border border-border" :style="{ background: gradientCss }" />
-        <div class="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-3">
-          <Input v-model="gradientStart" type="color" class="h-9 w-12 cursor-pointer rounded border border-input" />
-          <Slider :model-value="[gradientAngle]" :max="360" :step="1" aria-label="渐变角度"
-            @update:model-value="gradientAngle = $event?.[0] ?? gradientAngle" />
-          <span class="w-12 text-right text-sm text-muted">{{ gradientAngle }}°</span>
-          <Input v-model="gradientEnd" type="color" class="h-9 w-12 cursor-pointer rounded border border-input" />
+        <div>
+          <h2 class="text-lg font-semibold">CSS 渐变生成器</h2>
+          <p class="mt-1 text-sm text-muted">组合颜色与方向，生成可直接使用的 CSS 渐变。</p>
         </div>
-        <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+        <div class="h-32 rounded-xl border border-border shadow-inner" :style="{ background: gradientCss }" />
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="grid gap-2 rounded-xl border border-border bg-background/40 p-4 text-sm">
+            <span class="font-medium">渐变类型</span>
+            <Select v-model="gradientType">
+              <SelectTrigger aria-label="渐变类型" class="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="linear">线性渐变</SelectItem>
+                <SelectItem value="radial">径向渐变</SelectItem>
+                <SelectItem value="conic">圆锥渐变</SelectItem>
+              </SelectContent>
+            </Select>
+          </label>
+          <div class="flex items-center justify-between gap-3 rounded-xl border border-border bg-background/40 p-4">
+            <div>
+              <p class="text-xs text-muted">当前颜色</p>
+              <p class="mt-1 font-mono text-sm font-semibold">{{ hex.toUpperCase() }}</p>
+            </div>
+            <span class="size-9 shrink-0 rounded-lg border border-border shadow-sm" :style="{ backgroundColor: hex }" />
+          </div>
+          <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border p-3">
+            <label for="gradient-start" class="text-sm font-medium">起始色</label>
+            <Input id="gradient-start" v-model="gradientStart" type="color" aria-label="渐变起始色"
+              class="h-9 w-12 cursor-pointer rounded border border-input" />
+            <Button variant="outline" size="sm" type="button" class="col-span-2" @click="gradientStart = hex">
+              用当前色
+            </Button>
+          </div>
+          <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border p-3">
+            <label for="gradient-end" class="text-sm font-medium">结束色</label>
+            <Input id="gradient-end" v-model="gradientEnd" type="color" aria-label="渐变结束色"
+              class="h-9 w-12 cursor-pointer rounded border border-input" />
+            <Button variant="outline" size="sm" type="button" class="col-span-2" @click="gradientEnd = hex">
+              用当前色
+            </Button>
+          </div>
+          <div v-if="gradientType !== 'radial'"
+            class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-xl border border-border bg-background/40 p-4 sm:col-span-2">
+            <div class="grid gap-2">
+              <span class="text-sm font-medium">渐变角度</span>
+              <Slider :model-value="[gradientAngle]" :max="360" :step="1" aria-label="渐变角度"
+                @update:model-value="gradientAngle = $event?.[0] ?? gradientAngle" />
+            </div>
+            <span class="min-w-14 rounded-lg bg-background px-3 py-2 text-right font-mono text-sm font-semibold">
+              {{ gradientAngle }}°
+            </span>
+          </div>
+        </div>
+        <div class="grid gap-2 rounded-xl border border-border bg-background/40 p-3">
+          <span class="text-xs font-semibold uppercase tracking-wide text-muted">生成的 CSS</span>
           <InputGroup>
             <InputGroupInput :value="gradientCss" readonly class="min-w-0 font-mono" />
             <InputGroupAddon align="inline-end">

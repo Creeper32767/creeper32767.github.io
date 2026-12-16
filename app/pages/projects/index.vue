@@ -67,7 +67,7 @@ const sections: ProjectSection[] = [
       {
         name: "色彩转换器",
         description: "一个多功能的颜色格式转换与调色工具，支持多种颜色模型。",
-        href: "/projects/color-conventor",
+        href: "/projects/color-convertor",
         action: "试用工具",
         icon: "color",
       },
@@ -139,8 +139,9 @@ const sections: ProjectSection[] = [
                 </p>
               </div>
 
-              <TransitionLink :href="project.external ? project.href : localePath(project.href)" :target="project.external ? '_blank' : '_self'"
-                class="mt-6 w-full bg-primary shadow-sm" :aria-label="`${project.action}：${project.name}`">
+              <TransitionLink :href="project.external ? project.href : localePath(project.href)"
+                :target="project.external ? '_blank' : '_self'" class="mt-6 w-full bg-primary shadow-sm"
+                :aria-label="`${project.action}：${project.name}`">
                 {{ project.action }}
                 <Open16Regular v-if="project.external" class="size-4" aria-hidden="true" />
               </TransitionLink>
