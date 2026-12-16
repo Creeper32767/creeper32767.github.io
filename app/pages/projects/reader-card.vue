@@ -96,7 +96,13 @@ watch(
 const formattedDate = computed(() => {
   if (!state.value.date) return "未设置日期";
   const [year, month, day] = state.value.date.split("-");
-  return `${year}/${Number(month)}/${Number(day)}`;
+  const date = new Date(Number(year), Number(month) - 1, Number(day));
+  if (Number.isNaN(date.getTime())) return "未设置日期";
+  return new Intl.DateTimeFormat(locale.value || "zh-CN", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
 });
 
 const cardDate = computed({
@@ -504,249 +510,291 @@ async function exportCard() {
 
 <template>
   <div>
-    <main class="mx-auto w-[calc(100%-2rem)] max-w-6xl py-12 sm:py-16">
+    <a href="#reader-card-editor"
+      class="sr-only fixed left-4 top-4 z-50 rounded-md bg-background px-4 py-2 text-sm font-semibold text-foreground shadow-lg focus:not-sr-only">
+      跳到读书卡片编辑区
+    </a>
+    <main id="reader-card-editor" class="mx-auto w-[calc(100%-2rem)] max-w-6xl py-10 sm:py-14">
       <header class="page-header">
         <p class="page-eyebrow">{{ t("pageHeaders.readerCard.eyebrow") }}</p>
         <h1 class="page-title">{{ t("pageHeaders.readerCard.title") }}</h1>
         <p class="page-description">{{ t("pageHeaders.readerCard.description") }}</p>
       </header>
 
-      <div class="grid gap-8 md:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
-        <section class="space-y-6 rounded-2xl border border-border bg-background/70 p-6 shadow-sm">
-          <div>
-            <h2 class="text-xl font-semibold">卡片内容</h2>
-            <p class="mt-1 text-sm text-muted">编辑内容后，右侧预览会即时更新。</p>
-          </div>
-          <div class="grid gap-4 sm:grid-cols-2">
-            <Field>
-              <FieldLabel for="card-title">卡片标题</FieldLabel>
-              <Input id="card-title" v-model="state.title" placeholder="例如：致所有不甘平凡的你" />
-            </Field>
-            <Field>
-              <FieldLabel for="card-name">摘录者</FieldLabel>
-              <Input id="card-name" v-model="state.name" placeholder="输入您的名字" />
-            </Field>
-            <Field>
-              <FieldLabel for="card-book">书籍标题</FieldLabel>
-              <Input id="card-book" v-model="state.book" placeholder="输入书籍名称" />
-            </Field>
-            <Field>
-              <FieldLabel for="card-author">书籍作者</FieldLabel>
-              <Input id="card-author" v-model="state.author" placeholder="输入作者姓名" />
-            </Field>
-            <Field>
-              <FieldLabel for="card-date">摘录日期</FieldLabel>
-              <Popover>
-                <PopoverTrigger as-child>
-                  <Button id="card-date" variant="outline" class="w-full justify-start font-normal">
-                    <CalendarLtr16Regular class="size-4 text-muted" aria-hidden="true" />
-                    {{ formattedDate }}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent class="w-auto p-0">
-                  <LazyCalendar v-if="parseDateFn" v-model="cardDate" :locale="locale" />
-                  <Skeleton v-else class="h-72 w-64" />
-                </PopoverContent>
-              </Popover>
-            </Field>
-            <Field>
-              <FieldLabel>个人照片</FieldLabel>
-              <div class="flex items-center gap-3">
-                <Avatar class="size-12 shrink-0">
-                  <AvatarImage v-if="imageData" :src="imageData" alt="个人照片预览" />
-                  <AvatarFallback class="text-xs"
-                    :style="{ backgroundColor: `${state.accent}14`, color: state.accent }">头像</AvatarFallback>
-                </Avatar>
-                <Button variant="outline" class="justify-start font-normal" @click="openFilePicker">
-                  {{ imageData ? "更换图片" : "选择图片" }}
-                </Button>
+      <div class="grid items-start gap-6 lg:grid-cols-[minmax(19rem,0.78fr)_minmax(0,1.22fr)]">
+        <section class="overflow-hidden rounded-2xl border border-border bg-background/70 shadow-sm">
+          <div class="border-b border-border px-5 py-5 sm:px-6">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <h2 class="text-lg font-semibold">卡片内容</h2>
+                <p class="mt-1 text-sm text-muted">编辑内容后，右侧预览会即时更新。</p>
               </div>
-              <input ref="fileInput" class="hidden" type="file" accept="image/*" @change="handleImage">
-            </Field>
-          </div>
-
-          <div class="border-t border-border pt-6">
-            <div class="mb-3 flex items-center justify-between gap-3">
-              <h2 class="text-xl font-semibold">阅读内容</h2>
-              <Button variant="ghost" size="sm" class="text-primary hover:text-primary" @click="loadRandomExample">
-                加载随机示例
-              </Button>
             </div>
-            <Field>
-              <FieldLabel for="card-quote">摘抄内容</FieldLabel>
-              <Textarea id="card-quote" v-model="state.quote" rows="5" class="resize-y leading-relaxed" />
-            </Field>
-            <div class="mt-4 rounded-lg border border-border">
-              <button type="button"
-                class="flex w-full items-center justify-between px-3 py-2 text-left text-sm font-medium"
-                :aria-expanded="showExamples" aria-controls="recommended-examples"
-                @click="showExamples = !showExamples">
-                推荐示例（{{ examples.length }}）
-                <ChevronDown20Regular aria-hidden="true"
-                  class="size-4 shrink-0 text-muted transition-transform duration-200 motion-reduce:transition-none"
-                  :class="{ 'rotate-180': showExamples }" />
-              </button>
-              <Transition name="recommendations">
-                <div v-if="showExamples" id="recommended-examples" class="recommendations-panel">
-                  <div class="min-h-0 overflow-hidden px-3 pb-3">
-                    <p class="mb-2 text-xs text-muted">选择一个示例，填充摘抄、感悟和书籍信息</p>
-                    <div class="grid gap-2 sm:grid-cols-2">
-                      <Button v-for="example in examples" :key="example.quote" variant="outline"
-                        class="h-auto min-h-24 flex-col items-start justify-start gap-2 whitespace-normal px-3 py-3 text-left"
-                        type="button" @click="loadExample(example)">
-                        <span class="line-clamp-3 text-xs leading-relaxed">{{ example.quote }}</span>
-                        <span class="text-[11px] font-normal text-muted">{{ example.book }} · {{ example.author
-                          }}</span>
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </Transition>
-            </div>
-            <Field class="mt-4">
-              <FieldLabel for="card-insight">读书感悟（可选）</FieldLabel>
-              <Textarea id="card-insight" v-model="state.insight" rows="3" placeholder="输入您的读书感悟..."
-                class="resize-y leading-relaxed" />
-            </Field>
           </div>
-
-          <div class="border-t border-border pt-6">
-            <h2 class="mb-4 text-xl font-semibold">自定义样式</h2>
+          <div class="grid gap-6 p-5 sm:p-6">
             <div class="grid gap-4 sm:grid-cols-2">
               <Field>
-                <FieldLabel for="title-font">标题字体</FieldLabel>
-                <Select v-model="state.titleFont">
-                  <SelectTrigger id="title-font" class="w-full">
-                    <SelectValue placeholder="选择标题字体" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="'Noto Serif SC', serif">思源宋体</SelectItem>
-                    <SelectItem value="'Ma Shan Zheng', cursive">马善政体</SelectItem>
-                    <SelectItem value="'ZCOOL XiaoWei', serif">站酷小薇体</SelectItem>
-                    <SelectItem value="'LXGW WenKai TC', serif">霞鹜文楷</SelectItem>
-                    <SelectItem value="'Long Cang', cursive">龙藏体</SelectItem>
-                    <SelectItem value="'ZCOOL KuaiLe', cursive">站酷快乐体</SelectItem>
-                    <SelectItem value="system-ui, sans-serif">系统无衬线</SelectItem>
-                  </SelectContent>
-                </Select>
+                <FieldLabel for="card-title">卡片标题</FieldLabel>
+                <Input id="card-title" v-model="state.title" name="card-title" autocomplete="off"
+                  placeholder="例如：致所有不甘平凡的你…" />
               </Field>
               <Field>
-                <FieldLabel for="text-font">正文字体</FieldLabel>
-                <Select v-model="state.textFont">
-                  <SelectTrigger id="text-font" class="w-full">
-                    <SelectValue placeholder="选择正文字体" />
+                <FieldLabel for="card-name">摘录者</FieldLabel>
+                <Input id="card-name" v-model="state.name" name="card-name" autocomplete="off" placeholder="输入您的名字…" />
+              </Field>
+              <Field>
+                <FieldLabel for="card-book">书籍标题</FieldLabel>
+                <Input id="card-book" v-model="state.book" name="card-book" autocomplete="off" placeholder="输入书籍名称…" />
+              </Field>
+              <Field>
+                <FieldLabel for="card-author">书籍作者</FieldLabel>
+                <Input id="card-author" v-model="state.author" name="card-author" autocomplete="off"
+                  placeholder="输入作者姓名…" />
+              </Field>
+              <Field>
+                <FieldLabel for="card-date">摘录日期</FieldLabel>
+                <Popover>
+                  <PopoverTrigger as-child>
+                    <Button id="card-date" variant="outline" class="w-full justify-start font-normal">
+                      <CalendarLtr16Regular class="size-4 text-muted" aria-hidden="true" />
+                      {{ formattedDate }}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent class="w-auto p-0">
+                    <LazyCalendar v-if="parseDateFn" v-model="cardDate" :locale="locale" />
+                    <Skeleton v-else class="h-72 w-64" />
+                  </PopoverContent>
+                </Popover>
+              </Field>
+              <Field>
+                <FieldLabel for="card-photo">个人照片</FieldLabel>
+                <div class="flex items-center gap-3">
+                  <Avatar class="size-12 shrink-0">
+                    <AvatarImage v-if="imageData" :src="imageData" alt="个人照片预览" />
+                    <AvatarFallback class="text-xs"
+                      :style="{ backgroundColor: `${state.accent}14`, color: state.accent }">头像</AvatarFallback>
+                  </Avatar>
+                  <Button variant="outline" class="justify-start font-normal" @click="openFilePicker">
+                    {{ imageData ? "更换图片" : "选择图片" }}
+                  </Button>
+                </div>
+                <input id="card-photo" ref="fileInput" class="hidden" type="file" name="card-photo" accept="image/*"
+                  @change="handleImage">
+              </Field>
+            </div>
+
+            <div class="border-t border-border pt-6">
+              <div class="mb-3 flex items-center justify-between gap-3">
+                <h2 class="text-lg font-semibold">阅读内容</h2>
+                <Button variant="ghost" size="sm" class="shrink-0 text-primary hover:text-primary"
+                  @click="loadRandomExample">
+                  加载随机示例
+                </Button>
+              </div>
+              <Field>
+                <FieldLabel for="card-quote">摘抄内容</FieldLabel>
+                <Textarea id="card-quote" v-model="state.quote" name="card-quote" rows="5" autocomplete="off"
+                  class="resize-y leading-relaxed" placeholder="输入摘抄内容…" />
+              </Field>
+              <div class="mt-4 rounded-lg border border-border">
+                <button type="button"
+                  class="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  :aria-expanded="showExamples" aria-controls="recommended-examples"
+                  @click="showExamples = !showExamples">
+                  推荐示例（{{ examples.length }}）
+                  <ChevronDown20Regular aria-hidden="true"
+                    class="size-4 shrink-0 text-muted transition-transform duration-200 motion-reduce:transition-none"
+                    :class="{ 'rotate-180': showExamples }" />
+                </button>
+                <Transition name="recommendations">
+                  <div v-if="showExamples" id="recommended-examples" class="recommendations-panel">
+                    <div class="min-h-0 overflow-hidden px-3 pb-3">
+                      <p class="mb-2 text-xs text-muted">选择一个示例，填充摘抄、感悟和书籍信息</p>
+                      <div class="grid gap-2 sm:grid-cols-2">
+                        <Button v-for="example in examples" :key="example.quote" variant="outline"
+                          class="h-auto min-h-24 flex-col items-start justify-start gap-2 whitespace-normal px-3 py-3 text-left"
+                          type="button" @click="loadExample(example)">
+                          <span class="line-clamp-3 text-xs leading-relaxed">{{ example.quote }}</span>
+                          <span class="text-[11px] font-normal text-muted">{{ example.book }} · {{ example.author
+                            }}</span>
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </Transition>
+              </div>
+              <Field class="mt-4">
+                <FieldLabel for="card-insight">读书感悟（可选）</FieldLabel>
+                <Textarea id="card-insight" v-model="state.insight" name="card-insight" rows="3" autocomplete="off"
+                  placeholder="输入您的读书感悟…" class="resize-y leading-relaxed" />
+              </Field>
+            </div>
+
+            <div class="border-t border-border pt-6">
+              <h2 class="mb-4 text-lg font-semibold">自定义样式</h2>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <Field>
+                  <FieldLabel for="title-font">标题字体</FieldLabel>
+                  <Select v-model="state.titleFont">
+                    <SelectTrigger id="title-font" class="w-full">
+                      <SelectValue placeholder="选择标题字体" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="'Noto Serif SC', serif">思源宋体</SelectItem>
+                      <SelectItem value="'Ma Shan Zheng', cursive">马善政体</SelectItem>
+                      <SelectItem value="'ZCOOL XiaoWei', serif">站酷小薇体</SelectItem>
+                      <SelectItem value="'LXGW WenKai TC', serif">霞鹜文楷</SelectItem>
+                      <SelectItem value="'Long Cang', cursive">龙藏体</SelectItem>
+                      <SelectItem value="'ZCOOL KuaiLe', cursive">站酷快乐体</SelectItem>
+                      <SelectItem value="system-ui, sans-serif">系统无衬线</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </Field>
+                <Field>
+                  <FieldLabel for="text-font">正文字体</FieldLabel>
+                  <Select v-model="state.textFont">
+                    <SelectTrigger id="text-font" class="w-full">
+                      <SelectValue placeholder="选择正文字体" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="'Noto Serif SC', serif">思源宋体</SelectItem>
+                      <SelectItem value="'Noto Sans SC', sans-serif">思源黑体</SelectItem>
+                      <SelectItem value="'ZCOOL XiaoWei', serif">站酷小薇体</SelectItem>
+                      <SelectItem value="'LXGW WenKai TC', serif">霞鹜文楷</SelectItem>
+                      <SelectItem value="'Long Cang', cursive">龙藏体</SelectItem>
+                      <SelectItem value="'ZCOOL KuaiLe', cursive">站酷快乐体</SelectItem>
+                      <SelectItem value="system-ui, sans-serif">系统无衬线</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </Field>
+                <div class="flex items-center justify-between gap-3 rounded-lg border border-input px-3 py-2">
+                  <Label for="title-color" class="cursor-pointer">标题颜色</Label>
+                  <Input id="title-color" v-model="state.titleColor" type="color" name="title-color" aria-label="标题颜色"
+                    class="h-8 w-12 cursor-pointer rounded-md border border-input bg-transparent p-1" />
+                </div>
+                <div class="flex items-center justify-between gap-3 rounded-lg border border-input px-3 py-2">
+                  <Label for="text-color" class="cursor-pointer">正文颜色</Label>
+                  <Input id="text-color" v-model="state.textColor" type="color" name="text-color" aria-label="正文颜色"
+                    class="h-8 w-12 cursor-pointer rounded-md border border-input bg-transparent p-1" />
+                </div>
+                <div class="flex items-center justify-between gap-3 rounded-lg border border-input px-3 py-2">
+                  <Label for="bg-color" class="cursor-pointer">背景颜色</Label>
+                  <Input id="bg-color" v-model="state.background" type="color" name="background-color" aria-label="背景颜色"
+                    class="h-8 w-12 cursor-pointer rounded-md border border-input bg-transparent p-1" />
+                </div>
+                <div class="flex items-center justify-between gap-3 rounded-lg border border-input px-3 py-2">
+                  <Label for="accent-color" class="cursor-pointer">强调色</Label>
+                  <Input id="accent-color" v-model="state.accent" type="color" name="accent-color" aria-label="强调色"
+                    class="h-8 w-12 cursor-pointer rounded-md border border-input bg-transparent p-1" />
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-3 border-t border-border pt-6">
+              <Field>
+                <FieldLabel>导出清晰度</FieldLabel>
+                <Select :model-value="String(exportScale)" :disabled="exporting"
+                  @update:model-value="exportScale = Number($event)">
+                  <SelectTrigger class="w-full">
+                    <SelectValue placeholder="选择导出清晰度" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="'Noto Serif SC', serif">思源宋体</SelectItem>
-                    <SelectItem value="'Noto Sans SC', sans-serif">思源黑体</SelectItem>
-                    <SelectItem value="'ZCOOL XiaoWei', serif">站酷小薇体</SelectItem>
-                    <SelectItem value="'LXGW WenKai TC', serif">霞鹜文楷</SelectItem>
-                    <SelectItem value="'Long Cang', cursive">龙藏体</SelectItem>
-                    <SelectItem value="'ZCOOL KuaiLe', cursive">站酷快乐体</SelectItem>
-                    <SelectItem value="system-ui, sans-serif">系统无衬线</SelectItem>
+                    <SelectItem value="1">1x（1200 × 900）</SelectItem>
+                    <SelectItem value="2">2x（2400 × 1800，推荐）</SelectItem>
+                    <SelectItem value="3">3x（3600 × 2700）</SelectItem>
                   </SelectContent>
                 </Select>
               </Field>
-              <div class="flex items-center justify-between gap-3 rounded-lg border border-input px-3 py-2">
-                <Label for="title-color" class="cursor-pointer">标题颜色</Label>
-                <Input id="title-color" v-model="state.titleColor" type="color"
-                  class="h-8 w-12 cursor-pointer rounded-md border border-input bg-transparent p-1" />
-              </div>
-              <div class="flex items-center justify-between gap-3 rounded-lg border border-input px-3 py-2">
-                <Label for="text-color" class="cursor-pointer">正文颜色</Label>
-                <Input id="text-color" v-model="state.textColor" type="color"
-                  class="h-8 w-12 cursor-pointer rounded-md border border-input bg-transparent p-1" />
-              </div>
-              <div class="flex items-center justify-between gap-3 rounded-lg border border-input px-3 py-2">
-                <Label for="bg-color" class="cursor-pointer">背景颜色</Label>
-                <Input id="bg-color" v-model="state.background" type="color"
-                  class="h-8 w-12 cursor-pointer rounded-md border border-input bg-transparent p-1" />
-              </div>
-              <div class="flex items-center justify-between gap-3 rounded-lg border border-input px-3 py-2">
-                <Label for="accent-color" class="cursor-pointer">强调色</Label>
-                <Input id="accent-color" v-model="state.accent" type="color"
-                  class="h-8 w-12 cursor-pointer rounded-md border border-input bg-transparent p-1" />
-              </div>
+              <Button class="w-full" type="button" :disabled="exporting" @click="exportCard">
+                <Spinner v-if="exporting" class="size-4" />
+                {{ exporting ? "正在生成图片…" : "导出为高清图片" }}
+              </Button>
+              <Alert v-if="exportError" variant="destructive" aria-live="polite">
+                <AlertTitle>导出失败</AlertTitle>
+                <AlertDescription>{{ exportError }}</AlertDescription>
+              </Alert>
+              <p class="text-xs text-muted">导出完成后会自动下载 PNG 文件，也可以在下方预览区再次下载。</p>
             </div>
-          </div>
-
-          <div class="space-y-3 border-t border-border pt-6">
-            <Field>
-              <FieldLabel>导出清晰度</FieldLabel>
-              <Select :model-value="String(exportScale)" :disabled="exporting"
-                @update:model-value="exportScale = Number($event)">
-                <SelectTrigger class="w-full">
-                  <SelectValue placeholder="选择导出清晰度" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="1">1x（1200 × 900）</SelectItem>
-                  <SelectItem value="2">2x（2400 × 1800，推荐）</SelectItem>
-                  <SelectItem value="3">3x（3600 × 2700）</SelectItem>
-                </SelectContent>
-              </Select>
-            </Field>
-            <Button class="w-full" type="button" :disabled="exporting" @click="exportCard">
-              <Spinner v-if="exporting" class="size-4" />
-              {{ exporting ? "正在生成图片…" : "导出为高清图片" }}
-            </Button>
-            <Alert v-if="exportError" variant="destructive">
-              <AlertTitle>导出失败</AlertTitle>
-              <AlertDescription>{{ exportError }}</AlertDescription>
-            </Alert>
-            <p class="text-xs text-muted">导出完成后会自动下载 PNG 文件，也可以在下方预览区再次下载。</p>
           </div>
         </section>
 
-        <section class="md:sticky md:top-28 md:self-start">
-          <div ref="cardRef"
-            class="relative min-h-140 overflow-hidden rounded-4xl border border-border px-7 py-8 shadow-[0_20px_55px_rgba(15,23,42,0.1)] sm:min-h-155 sm:p-12"
-            :style="{
-              backgroundColor: state.background,
-              color: state.textColor,
-              fontFamily: state.textFont,
-              '--accent': state.accent,
-            }">
-            <div class="absolute inset-y-0 left-0 w-2 rounded-l-4xl" :style="{ backgroundColor: state.accent }" />
-            <div class="relative">
-              <div class="flex items-start justify-between gap-4 border-b pb-5"
-                :style="{ borderColor: `${state.accent}40` }">
-                <div>
-                  <h2 class="text-3xl font-bold leading-tight sm:text-4xl"
-                    :style="{ color: state.titleColor, fontFamily: state.titleFont }">{{ state.title
-                      || "卡片标题" }}</h2>
-                  <p class="mt-3 text-sm opacity-60" :style="{ fontFamily: state.titleFont }">
-                    {{ state.name || "摘录者" }}&#x3000;摘录于 {{ formattedDate }}
+        <section class="lg:sticky lg:top-28 lg:self-start">
+          <div class="overflow-hidden rounded-2xl border border-border bg-background/70 shadow-sm">
+            <div class="flex items-center justify-between border-b border-border px-5 py-4">
+              <div>
+                <h2 class="text-sm font-semibold">实时预览</h2>
+                <p class="mt-0.5 text-xs text-muted">1200 × 900 px</p>
+              </div>
+            </div>
+            <div class="p-3 sm:p-5">
+              <div ref="cardRef"
+                class="relative aspect-4/3 overflow-hidden rounded-xl border border-border/70 shadow-[0_16px_40px_rgba(15,23,42,0.12)]"
+                :style="{
+                  backgroundColor: state.background,
+                  color: state.textColor,
+                  fontFamily: state.textFont,
+                  '--accent': state.accent,
+                }">
+                <div class="absolute inset-y-0 left-0 w-1.5" :style="{ backgroundColor: state.accent }" />
+                <div class="flex h-full flex-col px-[6%] py-[5%]">
+                  <div class="flex items-start justify-between gap-4 border-b pb-[3%]"
+                    :style="{ borderColor: `${state.accent}40` }">
+                    <div class="min-w-0">
+                      <h2
+                        class="wrap-break-word text-[clamp(1.25rem,3.2vw,2.25rem)] font-bold leading-tight text-pretty"
+                        :style="{ color: state.titleColor, fontFamily: state.titleFont }">{{ state.title || "卡片标题" }}
+                      </h2>
+                      <p class="mt-2 truncate text-[clamp(.625rem,1.4vw,.875rem)] opacity-60"
+                        :style="{ fontFamily: state.titleFont }">
+                        {{ state.name || "摘录者" }}&#x3000;摘录于 {{ formattedDate }}
+                      </p>
+                    </div>
+                    <span class="shrink-0 text-[clamp(1.75rem,4vw,3.25rem)] leading-none opacity-15"
+                      :style="{ color: state.accent }" aria-hidden="true">❝</span>
+                  </div>
+                  <p class="mt-[4%] line-clamp-5 whitespace-pre-line wrap-break-word text-[clamp(.75rem,2.1vw,1.5rem)] leading-[1.75]"
+                    :style="{ color: state.textColor, fontFamily: state.textFont }">{{ state.quote ||
+                      "此处显示摘抄内容…" }}</p>
+                  <p v-if="state.insight"
+                    class="mt-[3%] line-clamp-3 rounded-lg px-[3%] py-[2%] text-[clamp(.625rem,1.25vw,.875rem)] leading-[1.7]"
+                    :style="{ backgroundColor: `${state.accent}12`, color: state.textColor }">
+                    {{ state.insight }}
                   </p>
+                  <div class="mt-auto flex items-end gap-3 border-t pt-[3%]"
+                    :style="{ borderColor: `${state.accent}25`, color: state.textColor }">
+                    <div
+                      class="flex h-[clamp(2.5rem,7vw,4rem)] w-[clamp(2.5rem,7vw,4rem)] shrink-0 items-center justify-center overflow-hidden rounded-full"
+                      :style="{ backgroundColor: `${state.accent}14`, color: state.accent }">
+                      <img v-if="imageData" :src="imageData" width="64" height="64" alt="个人照片"
+                        class="h-full w-full object-cover">
+                      <span v-else class="text-[clamp(.625rem,1.2vw,.875rem)]">阅读</span>
+                    </div>
+                    <div class="min-w-0 flex-1 text-[clamp(.625rem,1.2vw,.875rem)]"
+                      :style="{ fontFamily: state.titleFont }">
+                      <p class="opacity-60">—— 摘自</p>
+                      <p class="mt-1 truncate text-[clamp(.75rem,1.4vw,1rem)] font-medium">
+                        {{ state.book || "书籍标题" }} · {{ state.author || "作者姓名" }}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-                <span class="text-5xl leading-none opacity-15" :style="{ color: state.accent }">❝</span>
+                <div
+                  class="pointer-events-none absolute right-[5%] bottom-[2%] text-[clamp(2rem,6vw,4.5rem)] font-bold opacity-[0.06]"
+                  :style="{ color: state.accent }" aria-hidden="true">READ</div>
               </div>
-              <p class="mt-8 whitespace-pre-line text-xl leading-[1.9] sm:text-2xl"
-                :style="{ color: state.textColor, fontFamily: state.textFont }">{{ state.quote ||
-                  "此处显示摘抄内容..." }}</p>
-              <p v-if="state.insight" class="mt-8 rounded-xl p-5 text-sm leading-7 opacity-80"
-                :style="{ backgroundColor: `${state.accent}12`, color: state.textColor }">{{
-                  state.insight }}</p>
-              <div class="mt-10 flex items-center gap-4 border-t pt-6"
-                :style="{ borderColor: `${state.accent}25`, color: state.textColor }">
-                <div class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full"
-                  :style="{ backgroundColor: `${state.accent}14`, color: state.accent }">
-                  <img v-if="imageData" :src="imageData" alt="个人照片" class="h-full w-full object-cover">
-                  <span v-else>阅读</span>
-                </div>
-                <div class="min-w-0 text-sm" :style="{ fontFamily: state.titleFont }">
-                  <p class="opacity-60">—— 摘自</p>
-                  <p class="mt-1 truncate text-base font-medium">{{ state.book || "书籍标题" }} · {{
-                    state.author || "作者姓名" }}</p>
-                </div>
-              </div>
-              <div class="pointer-events-none absolute right-0 bottom-0 text-6xl font-bold opacity-[0.06]"
-                :style="{ color: state.accent }">READ</div>
             </div>
           </div>
-          <div v-if="outputData" class="mt-6 rounded-2xl border border-border bg-background p-5 shadow-sm">
-            <h3 class="mb-3 font-semibold">导出的卡片图片</h3>
-            <img :src="outputData" alt="导出的卡片" class="w-full rounded-xl">
-            <Button as="a" class="mt-4 w-full" :href="outputData" :download="exportFileName">下载高清图片</Button>
+          <div v-if="outputData" class="mt-6 overflow-hidden rounded-2xl border border-border bg-background shadow-sm">
+            <div class="border-b border-border px-5 py-4">
+              <h3 class="text-sm font-semibold">导出的卡片图片</h3>
+            </div>
+            <div class="p-3 sm:p-5">
+              <AspectRatio :ratio="4 / 3" class="w-full overflow-hidden rounded-xl border border-border">
+                <NuxtImg :src="outputData" width="1200" height="900" alt="导出的读书卡片"
+                  class="h-full w-full object-contain" />
+              </AspectRatio>
+              <Button as="a" class="mt-4 w-full" :href="outputData" :download="exportFileName">下载高清图片</Button>
+            </div>
           </div>
         </section>
       </div>

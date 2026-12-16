@@ -694,14 +694,14 @@ function clearPaste() {
       <section class="overflow-hidden rounded-2xl border border-border bg-background/70 shadow-sm">
         <div class="relative h-48" :style="{ backgroundColor: rgba }">
           <div class="absolute inset-x-4 top-4 flex items-center justify-between gap-3">
-            <span
-              class="rounded-full bg-background/85 px-3 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur">
+            <Badge variant="secondary"
+              class="bg-background/85 px-3 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur">
               颜色预览
-            </span>
-            <span
-              class="rounded-full bg-background/85 px-3 py-1 font-mono text-xs font-semibold text-foreground shadow-sm backdrop-blur">
+            </Badge>
+            <Badge variant="secondary"
+              class="bg-background/85 px-3 py-1 font-mono text-xs font-semibold text-foreground shadow-sm backdrop-blur">
               {{ hex.toUpperCase() }}
-            </span>
+            </Badge>
           </div>
         </div>
         <div class="grid grid-cols-2 border-t border-border justify-items-center p-5 text-sm"
@@ -783,7 +783,7 @@ function clearPaste() {
               @click="selectVariation(variation)">
               <span class="font-medium drop-shadow">{{ variation.label }}</span>
               <span class="font-mono drop-shadow">{{ rgbToHex(variation.r, variation.g, variation.b).toUpperCase()
-                }}</span>
+              }}</span>
             </button>
             <Button variant="ghost" size="icon-xs"
               class="absolute right-1 bottom-1 rounded bg-black/35 text-white transition-colors hover:bg-black/55"
@@ -838,9 +838,9 @@ function clearPaste() {
             <h2 class="text-lg font-semibold">WCAG 对比度</h2>
             <p class="mt-1 text-sm text-muted">检查前景文字与背景之间的可读性。</p>
           </div>
-          <span class="rounded-full border border-border bg-background/60 px-3 py-1 text-xs font-medium">
+          <Badge variant="outline" class="border-border bg-background/60 px-3 py-1 text-xs font-medium">
             WCAG 2.x
-          </span>
+          </Badge>
         </div>
 
         <div
@@ -908,10 +908,10 @@ function clearPaste() {
               <p class="mt-1 font-mono text-3xl font-bold tabular-nums">
                 {{ contrastResult.ratio.toFixed(2) }}<span class="text-base font-medium text-muted"> : 1</span>
               </p>
-              <span class="mt-2 inline-flex rounded-full px-3 py-1 text-sm font-semibold"
+              <Badge variant="secondary" class="mt-2 px-3 py-1 text-sm font-semibold"
                 :class="contrastResult.level === 'fail' ? 'bg-red-500/10 text-red-600' : 'bg-green-500/10 text-green-600'">
                 {{ contrastResult.level === "fail" ? "未达 AA" : `${contrastResult.level} 通过` }}
-              </span>
+              </Badge>
             </div>
           </div>
 
@@ -927,10 +927,10 @@ function clearPaste() {
                 <p class="font-medium">{{ check.label }}</p>
                 <p class="text-xs text-muted">{{ check.threshold }}</p>
               </div>
-              <span class="rounded-full px-2.5 py-1 text-xs font-semibold"
+              <Badge variant="secondary" class="px-2.5 py-1 text-xs font-semibold"
                 :class="check.passed ? 'bg-green-500/10 text-green-600' : 'bg-red-500/10 text-red-600'">
                 {{ check.passed ? "通过" : "未通过" }}
-              </span>
+              </Badge>
             </div>
           </div>
           <p class="text-xs text-muted">对比度按不透明颜色计算，忽略 Alpha 通道。</p>
@@ -961,28 +961,45 @@ function clearPaste() {
               </SelectContent>
             </Select>
           </label>
-          <div class="flex items-center justify-between gap-3 rounded-xl border border-border bg-background/40 p-4">
-            <div>
-              <p class="text-xs text-muted">当前颜色</p>
-              <p class="mt-1 font-mono text-sm font-semibold">{{ hex.toUpperCase() }}</p>
+          <div
+            class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background/40 p-4">
+            <div class="flex items-center gap-3">
+              <span class="size-9 shrink-0 rounded-lg border border-border shadow-sm" :style="{ backgroundColor: hex }" />
+              <div>
+                <p class="text-xs text-muted">当前颜色</p>
+                <p class="font-mono text-sm font-semibold">{{ hex.toUpperCase() }}</p>
+              </div>
             </div>
-            <span class="size-9 shrink-0 rounded-lg border border-border shadow-sm" :style="{ backgroundColor: hex }" />
+            <div class="flex gap-2">
+              <Button variant="outline" size="sm" type="button" @click="gradientStart = hex">
+                作为起始
+              </Button>
+              <Button variant="outline" size="sm" type="button" @click="gradientEnd = hex">
+                作为结束
+              </Button>
+            </div>
           </div>
-          <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border p-3">
-            <label for="gradient-start" class="text-sm font-medium">起始色</label>
-            <Input id="gradient-start" v-model="gradientStart" type="color" aria-label="渐变起始色"
-              class="h-9 w-12 cursor-pointer rounded border border-input" />
-            <Button variant="outline" size="sm" type="button" class="col-span-2" @click="gradientStart = hex">
-              用当前色
-            </Button>
+          <div class="grid gap-3 rounded-xl border border-border p-4">
+            <div class="flex items-center justify-between">
+              <label for="gradient-start" class="text-sm font-semibold">起始色</label>
+              <span class="size-5 rounded border border-border" :style="{ backgroundColor: gradientStart }" />
+            </div>
+            <div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2">
+              <Input id="gradient-start" v-model="gradientStart" type="color" aria-label="渐变起始色"
+                class="h-9 w-12 cursor-pointer rounded border border-input" />
+              <p class="font-mono text-sm font-semibold">{{ gradientStart.toUpperCase() }}</p>
+            </div>
           </div>
-          <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border p-3">
-            <label for="gradient-end" class="text-sm font-medium">结束色</label>
-            <Input id="gradient-end" v-model="gradientEnd" type="color" aria-label="渐变结束色"
-              class="h-9 w-12 cursor-pointer rounded border border-input" />
-            <Button variant="outline" size="sm" type="button" class="col-span-2" @click="gradientEnd = hex">
-              用当前色
-            </Button>
+          <div class="grid gap-3 rounded-xl border border-border p-4">
+            <div class="flex items-center justify-between">
+              <label for="gradient-end" class="text-sm font-semibold">结束色</label>
+              <span class="size-5 rounded border border-border" :style="{ backgroundColor: gradientEnd }" />
+            </div>
+            <div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2">
+              <Input id="gradient-end" v-model="gradientEnd" type="color" aria-label="渐变结束色"
+                class="h-9 w-12 cursor-pointer rounded border border-input" />
+              <p class="font-mono text-sm font-semibold">{{ gradientEnd.toUpperCase() }}</p>
+            </div>
           </div>
           <div v-if="gradientType !== 'radial'"
             class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-xl border border-border bg-background/40 p-4 sm:col-span-2">
