@@ -664,8 +664,8 @@ function applyExactSliderValue(item: { key: SliderKey; max: number }) {
   sliderPopoverOpen[item.key] = false;
 }
 
-function handleColorInput(event: Event) {
-  scheduleApplyColor((event.target as HTMLInputElement).value);
+function handleColorInput(value: string | number) {
+  scheduleApplyColor(String(value));
 }
 
 function handleOutputChange(event: Event) {
@@ -718,9 +718,9 @@ function clearPaste() {
         </div>
         <label
           class="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] items-center gap-4 rounded-xl border border-border bg-background/50 p-4 transition-colors hover:bg-background">
-          <Input :value="hex" type="color" aria-label="选择当前颜色"
+          <Input :model-value="hex" type="color" aria-label="选择当前颜色"
             class="h-14 w-20 cursor-pointer rounded-lg border border-border bg-background p-1"
-            @input="handleColorInput" />
+            @update:model-value="handleColorInput" />
           <span class="min-w-0">
             <span class="block text-sm font-medium text-foreground">选择主颜色</span>
             <span class="mt-1 block truncate font-mono text-sm text-muted">{{ hex.toUpperCase() }}</span>
