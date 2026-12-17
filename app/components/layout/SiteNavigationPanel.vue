@@ -110,9 +110,9 @@ function itemDelay(index: number): string {
       </SheetHeader>
 
       <ScrollArea class="navigation-scroll-area min-h-0 flex-1 pr-1">
-        <nav class="mt-5 flex flex-col gap-4 pb-[5vh]" :aria-label="t('navigation.panelTitle')">
+        <nav class="font-ui-rounded mt-5 flex flex-col gap-4 pb-[5vh]" :aria-label="t('navigation.panelTitle')">
           <section v-for="group in navigation.groups" :key="group.title">
-            <h2 class="mb-2 px-2 text-base font-semibold tracking-wide text-foreground">
+            <h2 class="font-ui-rounded mb-2 px-2 text-base font-semibold tracking-wide text-foreground">
               {{ t(group.title) }}
             </h2>
             <ItemGroup>

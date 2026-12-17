@@ -115,7 +115,9 @@ const socialLinks: SocialLink[] = [
         </div>
 
         <div v-reveal="80">
-          <h2 class="text-sm font-semibold tracking-wide text-foreground">{{ t("footer.sitemap") }}</h2>
+          <h2 class="font-ui-rounded text-sm font-semibold tracking-wide text-foreground">
+            {{ t("footer.sitemap") }}
+          </h2>
           <ItemGroup class="mt-4 grid grid-cols-2 items-start gap-3 sm:flex sm:flex-col"
             :aria-label="t('footer.sitemap')">
             <Item v-for="link in siteLinks" :key="link.label" size="sm" class="p-0">
@@ -127,7 +129,9 @@ const socialLinks: SocialLink[] = [
         </div>
 
         <div v-reveal="160">
-          <h2 class="text-sm font-semibold tracking-wide text-foreground">{{ t("footer.toolsAndContent") }}</h2>
+          <h2 class="font-ui-rounded text-sm font-semibold tracking-wide text-foreground">
+            {{ t("footer.toolsAndContent")}}
+          </h2>
           <ItemGroup class="mt-4 grid grid-cols-2 items-start gap-3 sm:flex sm:flex-col"
             :aria-label="t('footer.toolsAndContent')">
             <Item v-for="link in contentLinks" :key="link.label" size="sm" class="p-0">
@@ -139,7 +143,8 @@ const socialLinks: SocialLink[] = [
         </div>
 
         <div v-reveal="240">
-          <h2 class="text-sm font-semibold tracking-wide text-foreground">{{ t("footer.siteInfo") }}</h2>
+          <h2 class="font-ui-rounded text-sm font-semibold tracking-wide text-foreground">{{ t("footer.siteInfo") }}
+          </h2>
           <ItemGroup class="mt-4 grid grid-cols-2 items-baseline gap-3 text-sm text-muted sm:flex sm:flex-col">
             <NuxtLink
               class="inline-flex items-center gap-1 whitespace-nowrap rounded-lg transition-colors hover:text-primary-ink"

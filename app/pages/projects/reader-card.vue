@@ -18,13 +18,7 @@ onMounted(async () => {
 
 const { t, locale } = useI18n();
 
-useHead({
-  link: [
-    { rel: "preconnect", href: "https://fonts.googleapis.com" },
-    { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "anonymous" },
-  ],
-});
-
+// 原始阅读卡片字体选项按需加载：只有用户实际选择时，才注入对应 Google Fonts 样式表。
 const googleFontFamilies: Record<string, string> = {
   "Long Cang": "Long Cang",
   "LXGW WenKai TC": "LXGW WenKai TC:wght@400;700",
@@ -61,8 +55,8 @@ const state = ref<ReaderCardState>({
   date: `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`,
   quote: "我生来就是高山而非溪流，我欲于群峰之巅俯视平庸的沟壑；我生来就是人杰而非草芥，我站在伟人之肩俯视卑微的懦夫。",
   insight: "真正的成长，是不再用别人的尺度衡量自己，勇敢地走向想去的地方。",
-  titleFont: "'Noto Serif SC', serif",
-  textFont: "'Noto Serif SC', serif",
+  titleFont: "'GenSenRounded', 'Noto Sans SC Variable', serif",
+  textFont: "'Noto Sans SC Variable', 'Noto Sans SC', sans-serif",
   titleColor: "#1d4ed8",
   textColor: "#1f2937",
   background: "#ffffff",
@@ -271,6 +265,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
+
 function loadFontStylesheet(fontFamily: string): Promise<void> {
   const googleFamily = googleFontFamilies[fontFamily];
   if (!googleFamily) return Promise.resolve();
@@ -302,7 +297,7 @@ function getFontFamily(fontStack: string): string {
   return fontStack.split(",")[0]?.trim().replace(/^['"]|['"]$/g, "") ?? fontStack;
 }
 
-// Load the selected families and weights before drawing text to canvas.
+// 站点字体由 @nuxt/fonts 自托管，系统字体无需下载；原始 Google 字体仅在选中时按需加载。
 async function waitForFonts(fontStacks: string[]) {
   if (typeof document === "undefined" || !document.fonts) {
     throw new Error("当前环境无法加载字体。");
@@ -616,7 +611,7 @@ async function exportCard() {
                           type="button" @click="loadExample(example)">
                           <span class="line-clamp-3 text-xs leading-relaxed">{{ example.quote }}</span>
                           <span class="text-[11px] font-normal text-muted">{{ example.book }} · {{ example.author
-                            }}</span>
+                          }}</span>
                         </Button>
                       </div>
                     </div>
@@ -640,6 +635,8 @@ async function exportCard() {
                       <SelectValue placeholder="选择标题字体" />
                     </SelectTrigger>
                     <SelectContent>
+                      <SelectItem value="'GenSenRounded', 'Noto Sans SC Variable', serif">站点圆体</SelectItem>
+                      <SelectItem value="'Noto Sans SC Variable', 'Noto Sans SC', sans-serif">站点黑体</SelectItem>
                       <SelectItem value="'Noto Serif SC', serif">思源宋体</SelectItem>
                       <SelectItem value="'Ma Shan Zheng', cursive">马善政体</SelectItem>
                       <SelectItem value="'ZCOOL XiaoWei', serif">站酷小薇体</SelectItem>
@@ -647,6 +644,9 @@ async function exportCard() {
                       <SelectItem value="'Long Cang', cursive">龙藏体</SelectItem>
                       <SelectItem value="'ZCOOL KuaiLe', cursive">站酷快乐体</SelectItem>
                       <SelectItem value="system-ui, sans-serif">系统无衬线</SelectItem>
+                      <SelectItem value="'Songti SC', 'SimSun', serif">系统宋体</SelectItem>
+                      <SelectItem value="'Kaiti SC', 'KaiTi', 'STKaiti', serif">系统楷体</SelectItem>
+                      <SelectItem value="'MapleMono', monospace">等宽</SelectItem>
                     </SelectContent>
                   </Select>
                 </Field>
@@ -657,6 +657,8 @@ async function exportCard() {
                       <SelectValue placeholder="选择正文字体" />
                     </SelectTrigger>
                     <SelectContent>
+                      <SelectItem value="'Noto Sans SC Variable', 'Noto Sans SC', sans-serif">站点黑体</SelectItem>
+                      <SelectItem value="'GenSenRounded', 'Noto Sans SC Variable', sans-serif">站点圆体</SelectItem>
                       <SelectItem value="'Noto Serif SC', serif">思源宋体</SelectItem>
                       <SelectItem value="'Noto Sans SC', sans-serif">思源黑体</SelectItem>
                       <SelectItem value="'ZCOOL XiaoWei', serif">站酷小薇体</SelectItem>
@@ -664,6 +666,9 @@ async function exportCard() {
                       <SelectItem value="'Long Cang', cursive">龙藏体</SelectItem>
                       <SelectItem value="'ZCOOL KuaiLe', cursive">站酷快乐体</SelectItem>
                       <SelectItem value="system-ui, sans-serif">系统无衬线</SelectItem>
+                      <SelectItem value="'Songti SC', 'SimSun', serif">系统宋体</SelectItem>
+                      <SelectItem value="'Kaiti SC', 'KaiTi', 'STKaiti', serif">系统楷体</SelectItem>
+                      <SelectItem value="'MapleMono', monospace">等宽</SelectItem>
                     </SelectContent>
                   </Select>
                 </Field>
@@ -753,8 +758,9 @@ async function exportCard() {
                       :style="{ color: state.accent }" aria-hidden="true">❝</span>
                   </div>
                   <p class="mt-[4%] line-clamp-5 whitespace-pre-line wrap-break-word text-[clamp(.75rem,2.1vw,1.5rem)] leading-[1.75]"
-                    :style="{ color: state.textColor, fontFamily: state.textFont }">{{ state.quote ||
-                      "此处显示摘抄内容…" }}</p>
+                    :style="{ color: state.textColor, fontFamily: state.textFont }">
+                    {{ state.quote || "此处显示摘抄内容…" }}
+                  </p>
                   <p v-if="state.insight"
                     class="mt-[3%] line-clamp-3 rounded-lg px-[3%] py-[2%] text-[clamp(.625rem,1.25vw,.875rem)] leading-[1.7]"
                     :style="{ backgroundColor: `${state.accent}12`, color: state.textColor }">

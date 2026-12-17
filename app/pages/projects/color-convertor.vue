@@ -699,7 +699,7 @@ function clearPaste() {
               颜色预览
             </Badge>
             <Badge variant="secondary"
-              class="bg-background/85 px-3 py-1 font-mono text-xs font-semibold text-foreground shadow-sm backdrop-blur">
+              class="bg-background/85 px-3 py-1 font-mono-data text-xs font-semibold text-foreground shadow-sm backdrop-blur">
               {{ hex.toUpperCase() }}
             </Badge>
           </div>
@@ -723,7 +723,7 @@ function clearPaste() {
             @update:model-value="handleColorInput" />
           <span class="min-w-0">
             <span class="block text-sm font-medium text-foreground">选择主颜色</span>
-            <span class="mt-1 block truncate font-mono text-sm text-muted">{{ hex.toUpperCase() }}</span>
+            <span class="mt-1 block truncate font-mono-data text-sm text-muted">{{ hex.toUpperCase() }}</span>
           </span>
         </label>
       </section>
@@ -745,7 +745,7 @@ function clearPaste() {
             <Popover :open="sliderPopoverOpen[item.key]" @update:open="sliderPopoverOpen[item.key] = $event">
               <PopoverTrigger as-child>
                 <button type="button"
-                  class="justify-self-end rounded-md px-1.5 py-1 text-right font-mono text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  class="justify-self-end rounded-md px-1.5 py-1 text-right font-mono-data text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   :aria-label="`调整 ${item.label}，当前值 ${getSliderDisplay(item)}${item.suffix}`"
                   @click="openSliderEditor(item)">
                   {{ getSliderDisplay(item) }}{{ item.suffix }}
@@ -782,8 +782,8 @@ function clearPaste() {
               :aria-label="`应用 ${variation.label} ${rgbToHex(variation.r, variation.g, variation.b).toUpperCase()}`"
               @click="selectVariation(variation)">
               <span class="font-medium drop-shadow">{{ variation.label }}</span>
-              <span class="font-mono drop-shadow">{{ rgbToHex(variation.r, variation.g, variation.b).toUpperCase()
-              }}</span>
+              <span class="font-mono-data drop-shadow">{{ rgbToHex(variation.r, variation.g, variation.b).toUpperCase()
+                }}</span>
             </button>
             <Button variant="ghost" size="icon-xs"
               class="absolute right-1 bottom-1 rounded bg-black/35 text-white transition-colors hover:bg-black/55"
@@ -808,7 +808,7 @@ function clearPaste() {
             </label>
             <InputGroup>
               <InputGroupInput :id="`color-output-${output.key}`" :value="output.value"
-                :placeholder="output.placeholder" class="min-w-0 font-mono text-sm" @change="handleOutputChange"
+                :placeholder="output.placeholder" class="min-w-0 font-mono-data text-sm" @change="handleOutputChange"
                 @keydown.ctrl.enter.prevent="handleOutputChange" @keydown.meta.enter.prevent="handleOutputChange" />
               <InputGroupAddon align="inline-end">
                 <InputGroupButton variant="outline" @click="copyValue(output.value)">复制</InputGroupButton>
@@ -849,7 +849,7 @@ function clearPaste() {
             <span class="size-10 rounded-lg border border-border shadow-sm" :style="{ backgroundColor: hex }" />
             <div>
               <p class="text-xs text-muted">当前颜色</p>
-              <p class="font-mono text-sm font-semibold">{{ hex.toUpperCase() }}</p>
+              <p class="font-mono-data text-sm font-semibold">{{ hex.toUpperCase() }}</p>
             </div>
           </div>
           <div class="flex gap-2">
@@ -874,7 +874,7 @@ function clearPaste() {
                 aria-label="选择前景色"
                 class="h-9 w-12 cursor-pointer rounded border border-input disabled:cursor-not-allowed"
                 @update:model-value="contrastFg = String($event)" />
-              <Input v-model="contrastFg" type="text" aria-label="前景色 CSS 颜色值" class="font-mono"
+              <Input v-model="contrastFg" type="text" aria-label="前景色 CSS 颜色值" class="font-mono-data"
                 placeholder="#ffffff / oklch(...) / cmyk(...)" />
             </div>
           </div>
@@ -889,7 +889,7 @@ function clearPaste() {
                 aria-label="选择背景色"
                 class="h-9 w-12 cursor-pointer rounded border border-input disabled:cursor-not-allowed"
                 @update:model-value="contrastBg = String($event)" />
-              <Input v-model="contrastBg" type="text" aria-label="背景色 CSS 颜色值" class="font-mono"
+              <Input v-model="contrastBg" type="text" aria-label="背景色 CSS 颜色值" class="font-mono-data"
                 placeholder="#000000 / oklch(...) / cmyk(...)" />
             </div>
           </div>
@@ -905,7 +905,7 @@ function clearPaste() {
             </div>
             <div class="text-center sm:min-w-36 sm:text-right">
               <p class="text-xs font-medium uppercase tracking-wide text-muted">对比度</p>
-              <p class="mt-1 font-mono text-3xl font-bold tabular-nums">
+              <p class="mt-1 font-mono-data text-3xl font-bold tabular-nums">
                 {{ contrastResult.ratio.toFixed(2) }}<span class="text-base font-medium text-muted"> : 1</span>
               </p>
               <Badge variant="secondary" class="mt-2 px-3 py-1 text-sm font-semibold"
@@ -964,10 +964,11 @@ function clearPaste() {
           <div
             class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background/40 p-4">
             <div class="flex items-center gap-3">
-              <span class="size-9 shrink-0 rounded-lg border border-border shadow-sm" :style="{ backgroundColor: hex }" />
+              <span class="size-9 shrink-0 rounded-lg border border-border shadow-sm"
+                :style="{ backgroundColor: hex }" />
               <div>
                 <p class="text-xs text-muted">当前颜色</p>
-                <p class="font-mono text-sm font-semibold">{{ hex.toUpperCase() }}</p>
+                <p class="font-mono-data text-sm font-semibold">{{ hex.toUpperCase() }}</p>
               </div>
             </div>
             <div class="flex gap-2">
@@ -987,7 +988,7 @@ function clearPaste() {
             <div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2">
               <Input id="gradient-start" v-model="gradientStart" type="color" aria-label="渐变起始色"
                 class="h-9 w-12 cursor-pointer rounded border border-input" />
-              <p class="font-mono text-sm font-semibold">{{ gradientStart.toUpperCase() }}</p>
+              <p class="font-mono-data text-sm font-semibold">{{ gradientStart.toUpperCase() }}</p>
             </div>
           </div>
           <div class="grid gap-3 rounded-xl border border-border p-4">
@@ -998,7 +999,7 @@ function clearPaste() {
             <div class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2">
               <Input id="gradient-end" v-model="gradientEnd" type="color" aria-label="渐变结束色"
                 class="h-9 w-12 cursor-pointer rounded border border-input" />
-              <p class="font-mono text-sm font-semibold">{{ gradientEnd.toUpperCase() }}</p>
+              <p class="font-mono-data text-sm font-semibold">{{ gradientEnd.toUpperCase() }}</p>
             </div>
           </div>
           <div v-if="gradientType !== 'radial'"
@@ -1008,7 +1009,7 @@ function clearPaste() {
               <Slider :model-value="[gradientAngle]" :max="360" :step="1" aria-label="渐变角度"
                 @update:model-value="gradientAngle = $event?.[0] ?? gradientAngle" />
             </div>
-            <span class="min-w-14 rounded-lg bg-background px-3 py-2 text-right font-mono text-sm font-semibold">
+            <span class="min-w-14 rounded-lg bg-background px-3 py-2 text-right font-mono-data text-sm font-semibold">
               {{ gradientAngle }}°
             </span>
           </div>
@@ -1016,7 +1017,7 @@ function clearPaste() {
         <div class="grid gap-2 rounded-xl border border-border bg-background/40 p-3">
           <span class="text-xs font-semibold uppercase tracking-wide text-muted">生成的 CSS</span>
           <InputGroup>
-            <InputGroupInput :value="gradientCss" readonly class="min-w-0 font-mono" />
+            <InputGroupInput :value="gradientCss" readonly class="min-w-0 font-mono-data" />
             <InputGroupAddon align="inline-end">
               <InputGroupButton variant="outline" @click="copyValue(gradientCss)">复制</InputGroupButton>
             </InputGroupAddon>

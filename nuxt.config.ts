@@ -3,6 +3,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 
+import { collectFontGlyphs } from "./scripts/font-glyphs.mjs";
+
 interface PortfolioMeta {
   collection: string;
   items?: Array<{ id?: string }>;
@@ -39,6 +41,9 @@ function getPortfolioRoutes(cwd: string): string[] {
 }
 
 const portfolioRoutes = getPortfolioRoutes(process.cwd());
+
+// 字体 glyph 在配置加载时扫描内容生成，避免对动态博客标题写死字符集。
+const fontGlyphs = collectFontGlyphs(process.cwd());
 
 // 为 @nuxtjs/i18n 的 pruned 生成附带语言前缀变体
 const i18nLocalePrefixes = ["en", "ja", "zh-TW"];
@@ -98,11 +103,107 @@ export default defineNuxtConfig({
   modules: [
     "@nuxt/content",
     "@nuxt/image",
+    "@nuxt/fonts",
     "shadcn-nuxt",
     "@nuxtjs/i18n",
     "@nuxtjs/color-mode",
     "@nuxt/eslint",
   ],
+
+  fonts: {
+    defaults: {
+      styles: ["normal"],
+      formats: ["woff2"],
+      // 仅 UI 字体预加载；大体积标题/等宽字体按需加载。
+      preload: false,
+    },
+    experimental: {
+      disableLocalFallbacks: true,
+    },
+    families: [
+      {
+        name: "Google Sans Flex",
+        src: "/fonts/GoogleSansFlex.woff2",
+        weight: "400 700",
+        style: "normal",
+        glyphs: fontGlyphs.ui,
+        display: "swap",
+        global: true,
+        preload: true,
+      },
+      {
+        // Fontsource 的 Google Fonts 镜像包：本地 npm 包 + 可变字体切片，
+        // 不依赖构建环境访问 fonts.google.com 元数据接口。
+        name: "Noto Sans SC Variable",
+        provider: "npm",
+        weights: ["400 700"],
+        styles: ["normal"],
+        subsets: ["chinese-simplified", "latin", "latin-ext"],
+        display: "swap",
+        // 作为 --font-sans 的中文回退，需要显式注入带 unicode-range 的 @font-face 切片。
+        global: true,
+        preload: false,
+      },
+      {
+        name: "Outfit Variable",
+        provider: "npm",
+        weights: ["400 600"],
+        styles: ["normal"],
+        subsets: ["latin", "latin-ext"],
+        display: "swap",
+        preload: false,
+      },
+      {
+        name: "GenSenRounded",
+        src: "/fonts/GenSenRounded-B.woff2",
+        weight: "700",
+        style: "normal",
+        glyphs: fontGlyphs.display,
+        display: "swap",
+        global: true,
+        preload: false,
+      },
+      {
+        name: "GenSenRounded",
+        src: "/fonts/GenSenRounded-H.woff2",
+        weight: "800",
+        style: "normal",
+        glyphs: fontGlyphs.display,
+        display: "swap",
+        global: true,
+        preload: false,
+      },
+      {
+        name: "MapleMono",
+        src: "/fonts/MapleMono-Regular.woff2",
+        weight: "400",
+        style: "normal",
+        glyphs: fontGlyphs.mono,
+        display: "swap",
+        preload: false,
+      },
+      {
+        // MapleMono 没有独立 Medium 静态字重；复用 Regular 轮廓声明 500，
+        // 让 font-medium 与文档中的 400/500 字重契约保持一致，且不会额外增加文件体积。
+        name: "MapleMono",
+        src: "/fonts/MapleMono-Regular.woff2",
+        weight: "500",
+        style: "normal",
+        glyphs: fontGlyphs.mono,
+        display: "swap",
+        preload: false,
+      },
+      {
+        name: "MapleMono",
+        src: "/fonts/MapleMono-Bold.woff2",
+        weight: "700",
+        style: "normal",
+        glyphs: fontGlyphs.mono,
+        display: "swap",
+        preload: false,
+      },
+    ],
+  },
 
   i18n: {
     baseUrl: "https://creeper32767.github.io",

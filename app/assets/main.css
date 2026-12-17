@@ -3,6 +3,20 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
 
+@theme {
+  /* 1. 标题 (Display) -> font-display */
+  --font-display: "Google Sans Flex", "GenSenRounded", "Noto Sans SC Variable", "Noto Sans SC", sans-serif;
+
+  /* 2. 正文 (Body) -> 接管 Tailwind 默认 font-sans 与全局正文 */
+  --font-sans: "Outfit Variable", "Outfit", "Noto Sans SC Variable", "Noto Sans SC", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* 3. UI 界面 -> font-ui */
+  --font-ui: "Google Sans Flex", "Outfit Variable", "Outfit", "Noto Sans SC Variable", "Noto Sans SC", sans-serif;
+
+  /* 4. 等宽 / 数据 -> font-mono */
+  --font-mono: "MapleMono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
 :root {
   --app-background: oklch(97.2% 0.02 85);
   --app-surface: oklch(97.3% 0.04 90);
@@ -191,7 +205,7 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-display);
   --radius-card: 1.25rem;
   --shadow-warm: 0 12px 32px rgb(59 42 26 / 10%);
 }
@@ -224,21 +238,27 @@
         color-mix(in oklch, var(--app-primary) 8%, transparent),
         transparent 28rem);
     color: var(--app-foreground);
-    font-family:
-      "Noto Sans SC",
-      ui-sans-serif,
-      system-ui,
-      -apple-system,
-      BlinkMacSystemFont,
-      "Segoe UI",
-      sans-serif;
+    font-family: var(--font-sans);
+    /* 现代浏览器自动处理中英混排空隙；旧浏览器仍依赖模板中的显式空格。 */
+    text-autospace: normal;
   }
 
   h1,
   h2,
   h3 {
-    font-family: "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-display);
     letter-spacing: -0.025em;
+  }
+
+  /* UI 交互控件默认使用 UI 字体栈，并锁定圆润度 ROND=75 */
+  button,
+  nav,
+  input,
+  select,
+  textarea,
+  label {
+    font-family: var(--font-ui);
+    font-variation-settings: "ROND" 75;
   }
 
   ::selection {
@@ -273,6 +293,18 @@
   }
 }
 
+/* 供非交互标签（如 Badge）显式调用的 UI 字体工具类。 */
+@utility font-ui-rounded {
+  font-family: var(--font-ui);
+  font-variation-settings: "ROND" 75;
+}
+
+/* 等宽数据展示：关闭代码连字，确保色值、序号等清晰可读。 */
+@utility font-mono-data {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
+}
+
 @layer components {
   .page-header {
     @apply mb-16 max-w-4xl;
@@ -287,11 +319,11 @@
   }
 
   .page-eyebrow {
-    @apply mb-3 text-sm font-semibold tracking-[0.12em] text-primary-ink uppercase;
+    @apply font-ui-rounded mb-3 text-sm font-semibold tracking-[0.12em] text-primary-ink uppercase;
   }
 
   .page-title {
-    @apply text-4xl font-bold tracking-tight sm:text-6xl;
+    @apply font-display text-4xl font-bold tracking-tight sm:text-6xl;
   }
 
   .page-description {
