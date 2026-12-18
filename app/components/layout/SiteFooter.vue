@@ -26,6 +26,7 @@ const siteLinks = computed(() => [
   { label: "footer.siteLinks.fursona", to: localePath("/fursona") },
   { label: "footer.siteLinks.projects", to: localePath("/projects") },
   { label: "footer.siteLinks.software", to: localePath("/software-picks") },
+  { label: "footer.siteLinks.friends", to: localePath("/friends") },
   { label: "footer.siteLinks.portfolio", to: localePath("/portfolio") },
 ]);
 
@@ -85,9 +86,9 @@ const socialLinks: SocialLink[] = [
 </script>
 
 <template>
-  <footer class="mt-16 border-t border-border bg-background/60" data-transition-static>
-    <div class="mx-auto w-[calc(100%-2rem)] max-w-6xl py-12 sm:py-14">
-      <div class="grid gap-20 sm:grid-cols-[2fr_1fr_1fr_1fr]">
+  <footer class="mt-14 border-t border-border bg-background/60" data-transition-static>
+    <div class="mx-auto w-[calc(100%-2rem)] max-w-6xl py-8 sm:py-10">
+      <div class="grid gap-8 sm:gap-16 sm:grid-cols-[2fr_1fr_1fr_1fr]">
         <div v-reveal>
           <NuxtLink class="inline-flex items-center gap-3 text-lg font-bold tracking-tight text-foreground"
             :to="localePath('/')">
@@ -161,7 +162,7 @@ const socialLinks: SocialLink[] = [
       </div>
 
       <div v-reveal="120"
-        class="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6 text-xs text-muted">
+        class="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-xs text-muted">
         <p>{{ t("footer.copyright", { year }) }}</p>
         <p>{{ t("footer.credit") }}</p>
       </div>

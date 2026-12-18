@@ -9,7 +9,7 @@ import {
   Globe16Filled,
   Home16Filled,
   Navigation16Filled,
-  Open16Regular,
+  People16Filled,
   Person16Filled,
 } from "@ntkrnl64/fluentui-vue-icons";
 import type { NavigationItem } from "./SiteHeader.vue";
@@ -42,39 +42,39 @@ function isCurrentItem(item: NavigationItem) {
   );
 }
 
+const PANEL_HIDDEN_SECTIONS = new Set(["footer.toolsAndContent"]);
+const FRIENDS_LABEL = "footer.siteLinks.friends";
+
 const navigation = computed(() => {
   const groups = new Map<string, AnimatedNavigationItem[]>();
-  const externalRaw: NavigationItem[] = [];
+  const footerItems: AnimatedNavigationItem[] = [];
   let index = 0;
 
   for (const item of props.items) {
-    if (item.external) {
-      externalRaw.push(item);
+    // 面板不再展示「工具与内容」与外部社交链接，只保留站点主要路由。
+    if (item.external) continue;
+    if (item.section && PANEL_HIDDEN_SECTIONS.has(item.section)) continue;
+
+    const animatedItem: AnimatedNavigationItem = {
+      ...item,
+      animationIndex: index++,
+      isCurrent: isCurrentItem(item),
+    };
+
+    if (item.label === FRIENDS_LABEL) {
+      footerItems.push(animatedItem);
       continue;
     }
 
     const section = item.section || "navigation.panelTitle";
     const group = groups.get(section) || [];
-
-    group.push({
-      ...item,
-      animationIndex: index++,
-      isCurrent: isCurrentItem(item),
-    });
+    group.push(animatedItem);
     groups.set(section, group);
   }
 
-  const externals: AnimatedNavigationItem[] = externalRaw.map(
-    (item, externalIndex) => ({
-      ...item,
-      animationIndex: index + externalIndex,
-      isCurrent: false,
-    }),
-  );
-
   return {
     groups: Array.from(groups, ([title, items]) => ({ title, items })),
-    externals,
+    footerItems,
   };
 });
 
@@ -86,6 +86,7 @@ const iconMap: Record<string, Component> = {
   paw: AnimalPawPrint16Filled,
   code: Code16Filled,
   globe: Globe16Filled,
+  people: People16Filled,
 };
 
 function resolveIcon(name?: string): Component {
@@ -135,21 +136,19 @@ function itemDelay(index: number): string {
         </nav>
       </ScrollArea>
 
-      <ItemGroup v-if="navigation.externals.length" class="shrink-0 border-t border-border pt-4">
-        <Item v-for="item in navigation.externals" :key="`${item.label}-${item.animationIndex}`" size="sm"
-          class="navigation-item rounded-xl p-0" :style="{ '--item-delay': itemDelay(item.animationIndex) }">
+      <ItemGroup v-if="navigation.footerItems.length" class="shrink-0 border-t border-border pt-4">
+        <Item v-for="item in navigation.footerItems" :key="`${item.label}-${item.animationIndex}`" size="sm"
+          class="navigation-item rounded-xl p-0" :class="{ 'navigation-item-current': item.isCurrent }"
+          :style="{ '--item-delay': itemDelay(item.animationIndex) }">
           <NuxtLink class="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-muted
-            hover:bg-muted/20 hover:text-primary-ink" :to="String(item.to)" target="_blank" rel="noopener noreferrer"
-            @click="emit('close')">
+            hover:bg-muted/20 hover:text-primary-ink" :to="item.to"
+            :aria-current="item.isCurrent ? 'page' : undefined" @click="emit('close')">
             <ItemMedia variant="icon" class="navigation-item-icon text-primary-ink">
               <component :is="resolveIcon(item.icon)" aria-hidden="true" />
             </ItemMedia>
             <ItemContent>
               <ItemTitle>{{ t(item.label) }}</ItemTitle>
             </ItemContent>
-            <ItemActions>
-              <Open16Regular class="h-4 w-4 opacity-60" aria-hidden="true" />
-            </ItemActions>
           </NuxtLink>
         </Item>
       </ItemGroup>

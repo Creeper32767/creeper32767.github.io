@@ -29,6 +29,10 @@
       "title": "软件推荐 - Kitten Aurelian",
       "description": "开发、娱乐与日常生活中的实用软件推荐。"
     },
+    "friends": {
+      "title": "友链 - Aurelian",
+      "description": "猫猫珍藏的朋友与温暖小站。"
+    },
     "captureScreen": {
       "title": "网页快照生成器 - Aurelian",
       "description": "加载网页并生成 PNG 快照。"
@@ -72,6 +76,11 @@
       "title": "软件推荐",
       "description": "这里是我推荐的一些实用软件。"
     },
+    "friends": {
+      "eyebrow": "温暖的相遇",
+      "title": "友链",
+      "description": "这里收藏着猫猫珍视的相遇。"
+    },
     "captureScreen": {
       "eyebrow": "网页快照工具",
       "title": "网页快照生成器",
@@ -108,6 +117,8 @@
     "searchLabel": "搜索站点",
     "searchPlaceholder": "搜索页面…",
     "searchEmpty": "未找到匹配的页面",
+    "scrollLeft": "向左滚动",
+    "scrollRight": "向右滚动",
     "openInNewTab": "在新标签页打开",
     "copyLink": "复制链接",
     "linkCopied": "链接已复制",
@@ -142,6 +153,11 @@
       "get": "获取",
       "getGithub": "从 GitHub 获取"
     }
+  },
+  "friends": {
+    "quote": "在浩瀚的网络原野上，每一位朋友都是一盏温暖的小灯，照亮彼此回家的路。",
+    "visit": "前往拜访",
+    "empty": "还没有友链，先去认识一位新朋友吧。"
   },
   "portfolio": {
     "eyebrow": "作品集",
@@ -260,6 +276,7 @@
       "home": "首页",
       "projects": "项目",
       "software": "软件推荐",
+      "friends": "友链",
       "portfolio": "作品集",
       "deeperIntro": "深入介绍",
       "fursona": "兽设"

@@ -29,6 +29,10 @@
       "title": "おすすめソフトウェア - Kitten Aurelian",
       "description": "開発と日常生活に役立つソフトウェアの厳選リスト。"
     },
+    "friends": {
+      "title": "フレンドリンク - Aurelian",
+      "description": "この猫が大切にする友達と、あたたかな小さなサイト。"
+    },
     "captureScreen": {
       "title": "ウェブスナップショット生成器 - Aurelian",
       "description": "ウェブページを読み込み、PNG画像として保存します。"
@@ -72,6 +76,11 @@
       "title": "おすすめソフト",
       "description": "おすすめの便利なソフトウェア。"
     },
+    "friends": {
+      "eyebrow": "あたたかな出会い",
+      "title": "フレンドリンク",
+      "description": "ここには、この猫が大切にしている出会いが集まっています。"
+    },
     "captureScreen": {
       "eyebrow": "キャプチャツール",
       "title": "ウェブスナップショット生成器",
@@ -108,6 +117,8 @@
     "searchLabel": "サイト内を検索",
     "searchPlaceholder": "ページを検索…",
     "searchEmpty": "一致するページが見つかりません",
+    "scrollLeft": "左へスクロール",
+    "scrollRight": "右へスクロール",
     "openInNewTab": "新しいタブで開く",
     "copyLink": "リンクをコピー",
     "linkCopied": "リンクをコピーしました",
@@ -142,6 +153,11 @@
       "get": "入手",
       "getGithub": "GitHub で入手"
     }
+  },
+  "friends": {
+    "quote": "広いネットの野原で、友達はそれぞれ小さな暖かい灯り。お互いの帰り道を照らしています。",
+    "visit": "あいさつに行く",
+    "empty": "まだリンクはありません。新しい友達に会いに行きましょう。"
   },
   "portfolio": {
     "eyebrow": "ポートフォリオ",
@@ -260,6 +276,7 @@
       "home": "ホーム",
       "projects": "プロジェクト",
       "software": "おすすめソフト",
+      "friends": "フレンドリンク",
       "portfolio": "ポートフォリオ",
       "deeperIntro": "さらに詳しく",
       "fursona": "ファーソナ"

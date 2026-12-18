@@ -1,0 +1,25 @@
+{
+  "messages": [
+    {
+      "id": "birthday-2026",
+      "title": "生日 UwU",
+      "description": "在19号，年轻的猫猫又大一岁啦！新的一岁，希望每天都能开心地玩耍，吃到美味的鱼鱼，遇到温暖的朋友，and 拥有一个充满爱与希望的未来喵 >ω<",
+      "variant": "info",
+      "duration": 7000
+    },
+    {
+      "id": "welcome-2026",
+      "title": "欢迎来到渡昕的小站",
+      "description": "感谢你的到来！这里记录着代码、文字，以及一只猫猫的小小宇宙。目前本站正在重构，细节上还有许多可打磨之处，欢迎提出你的宝贵建议喵 OwO",
+      "variant": "success",
+      "duration": 5000
+    },
+    {
+      "id": "friends-page-2026-12",
+      "title": "友链小屋开张啦",
+      "description": "新页面「友链」已经上线，去认识一些温暖的朋友吧 ~",
+      "variant": "info",
+      "duration": 3000
+    }
+  ]
+}

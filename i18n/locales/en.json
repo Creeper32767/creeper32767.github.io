@@ -29,6 +29,10 @@
       "title": "Software recommendations - Kitten Aurelian",
       "description": "A curated list of useful software for development and daily life."
     },
+    "friends": {
+      "title": "Friend links - Aurelian",
+      "description": "Friends and warm little corners of the internet treasured by this cat."
+    },
     "captureScreen": {
       "title": "Web snapshot generator - Aurelian",
       "description": "Load a webpage and export a PNG snapshot."
@@ -72,6 +76,11 @@
       "title": "Software picks",
       "description": "A selection of useful software I recommend."
     },
+    "friends": {
+      "eyebrow": "Warm encounters",
+      "title": "Friend links",
+      "description": "Here live the encounters this cat treasures."
+    },
     "captureScreen": {
       "eyebrow": "Capture toolkit",
       "title": "Web snapshot generator",
@@ -108,6 +117,8 @@
     "searchLabel": "Search the site",
     "searchPlaceholder": "Search pages…",
     "searchEmpty": "No matching pages found",
+    "scrollLeft": "Scroll left",
+    "scrollRight": "Scroll right",
     "openInNewTab": "Open in new tab",
     "copyLink": "Copy link",
     "linkCopied": "Link copied",
@@ -142,6 +153,11 @@
       "get": "Get",
       "getGithub": "Get on GitHub"
     }
+  },
+  "friends": {
+    "quote": "Across the vast fields of the internet, every friend is a small warm lamp lighting the way home for one another.",
+    "visit": "Say hello",
+    "empty": "No friends yet, go make a new one first."
   },
   "portfolio": {
     "eyebrow": "Portfolio",
@@ -260,6 +276,7 @@
       "home": "Home",
       "projects": "Projects",
       "software": "Software picks",
+      "friends": "Friends",
       "portfolio": "Portfolio",
       "deeperIntro": "More about me",
       "fursona": "Fursona"

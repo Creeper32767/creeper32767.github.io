@@ -21,6 +21,7 @@ const staticRoutes = [
   "/projects/capture-screen",
   "/projects/color-convertor",
   "/software-picks",
+  "/friends",
   "/portfolio",
 ];
 
