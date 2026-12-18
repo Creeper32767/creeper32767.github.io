@@ -9,6 +9,9 @@ dist
 # Node dependencies
 node_modules
 
+# Generated font subsets (rebuilt by pnpm dev/build/generate)
+public/fonts/*.woff2
+
 # Logs
 logs
 *.log

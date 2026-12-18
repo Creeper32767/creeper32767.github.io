@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/generate-portfolio-meta.mjs && node scripts/generate-sitemap.mjs && nuxt build",
-    "dev": "node scripts/generate-portfolio-meta.mjs && node scripts/generate-sitemap.mjs && nuxt dev",
-    "generate": "node scripts/generate-portfolio-meta.mjs && node scripts/generate-sitemap.mjs && nuxt generate",
+    "build": "node scripts/generate-portfolio-meta.mjs && node scripts/generate-sitemap.mjs && node scripts/generate-fonts.mjs --if-stale && nuxt build",
+    "dev": "node scripts/generate-portfolio-meta.mjs && node scripts/generate-sitemap.mjs && node scripts/generate-fonts.mjs --if-stale && nuxt dev",
+    "generate": "node scripts/generate-portfolio-meta.mjs && node scripts/generate-sitemap.mjs && node scripts/generate-fonts.mjs --if-stale && nuxt generate",
     "metadata:generate": "node scripts/generate-portfolio-meta.mjs",
     "sitemap:generate": "node scripts/generate-sitemap.mjs",
     "fonts:generate": "node scripts/generate-fonts.mjs",

@@ -58,6 +58,8 @@ The site is available at [http://localhost:3000](http://localhost:3000).
 
 Portfolio metadata in `meta/` is generated from Markdown frontmatter and content. The generator runs automatically before development, builds, and static generation; run it directly with `pnpm metadata:generate` when needed.
 
+Runtime font subsets in `public/fonts/` are generated from the source fonts in `app/assets/fonts/source/`. Generation runs automatically before development, builds, and static generation with a stale check; run `pnpm fonts:generate` to force a rebuild. The generated WOFF2 files are not tracked in git.
+
 ### Production
 
 Build the application:
@@ -82,7 +84,7 @@ The available commands are defined in [`package.json`](./package.json).
 
 ## Deployment
 
-The repository includes a GitHub Actions workflow for GitHub Pages deployment. Deployments are triggered by pushes to the `main` branch and can also be started manually from the Actions tab.
+The repository includes a GitHub Actions workflow for GitHub Pages deployment. The workflow installs dependencies, runs `pnpm generate` to build the static site (including regenerated font subsets), and uploads `.output/public`. Deployments are triggered by pushes to the `main` branch and can also be started manually from the Actions tab.
 
 See the [Nuxt deployment documentation](https://nuxt.com/docs/getting-started/deployment) and [GitHub Pages documentation](https://docs.github.com/en/pages) for additional details.
 

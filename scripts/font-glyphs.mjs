@@ -46,8 +46,11 @@ function* walk(directory) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name);
     if (entry.isDirectory()) {
-      // 生成产物不是内容来源，跳过以免字体子集自我放大。
-      if (entry.name === "fonts" && path.includes(`${sep}public${sep}`)) {
+      // 字体产物与源文件不是内容来源，跳过以免字体子集自我放大。
+      if (
+        entry.name === "fonts" &&
+        (path.includes(`${sep}public${sep}`) || path.includes(`${sep}assets${sep}`))
+      ) {
         continue;
       }
       yield* walk(path);

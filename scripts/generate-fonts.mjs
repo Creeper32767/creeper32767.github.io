@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import subsetFont from "subset-font";
@@ -7,12 +8,15 @@ import subsetFont from "subset-font";
 import { collectFontGlyphs } from "./font-glyphs.mjs";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const bundledSourceDirectory = resolve(projectRoot, "assets/fonts/source");
+const bundledSourceDirectory = resolve(projectRoot, "app/assets/fonts/source");
 // 优先使用仓库内随代码提交的源字体，保证换设备后无需依赖本机绝对路径。
 const sourceDirectory =
   process.env.FONT_SOURCE_DIR ??
   (existsSync(bundledSourceDirectory) ? bundledSourceDirectory : "/home/admin/sd/Font");
 const outputDirectory = resolve(projectRoot, "public/fonts");
+const manifestPath = resolve(projectRoot, "node_modules/.cache/fonts-manifest.json");
+// 修改子集/实例化逻辑时递增，强制已有缓存失效。
+const FONT_GENERATION_VERSION = 1;
 
 /**
  * 从 TrueType Collection 中提取指定 face 为独立 SFNT
@@ -102,7 +106,61 @@ const fontSpecs = [
   },
 ];
 
+async function fileState(path) {
+  const stats = await stat(path);
+  return { size: stats.size, mtimeMs: stats.mtimeMs };
+}
+
+async function buildState(glyphs) {
+  const sources = [];
+  for (const spec of fontSpecs) {
+    const sourcePath = resolve(sourceDirectory, spec.source);
+    const exists = existsSync(sourcePath);
+    sources.push({
+      source: spec.source,
+      exists,
+      ...(exists ? await fileState(sourcePath) : {}),
+    });
+  }
+
+  const outputs = [];
+  for (const spec of fontSpecs) {
+    const outputPath = resolve(outputDirectory, spec.output);
+    const exists = existsSync(outputPath);
+    outputs.push({
+      output: spec.output,
+      exists,
+      ...(exists ? await fileState(outputPath) : {}),
+    });
+  }
+
+  const glyphHash = createHash("sha256")
+    .update(glyphs.display)
+    .update("\0")
+    .update(glyphs.mono)
+    .update("\0")
+    .update(glyphs.ui)
+    .digest("hex");
+
+  return { version: FONT_GENERATION_VERSION, glyphHash, sources, outputs };
+}
+
+async function isUpToDate(state) {
+  if (!existsSync(manifestPath)) {
+    return false;
+  }
+
+  try {
+    const previous = JSON.parse(await readFile(manifestPath, "utf8"));
+    return JSON.stringify(previous) === JSON.stringify(state);
+  } catch {
+    return false;
+  }
+}
+
 async function main() {
+  const ifStale = process.argv.includes("--if-stale");
+
   if (!existsSync(sourceDirectory)) {
     console.warn(
       `[fonts] 未找到字体源目录 ${sourceDirectory}，跳过重新生成，继续使用 public/fonts 中已提交的产物。`,
@@ -111,11 +169,19 @@ async function main() {
   }
 
   const glyphs = collectFontGlyphs(projectRoot);
+  const state = await buildState(glyphs);
+
+  if (ifStale && (await isUpToDate(state))) {
+    console.log("[fonts] 源字体与内容未变化，跳过生成。");
+    return;
+  }
+
   console.log(
     `[fonts] glyph 数量：display=${glyphs.counts.display}，mono=${glyphs.counts.mono}，ui=${glyphs.counts.ui}`,
   );
 
   await mkdir(outputDirectory, { recursive: true });
+  await mkdir(dirname(manifestPath), { recursive: true });
 
   for (const spec of fontSpecs) {
     const sourcePath = resolve(sourceDirectory, spec.source);
@@ -134,6 +200,9 @@ async function main() {
     await writeFile(resolve(outputDirectory, spec.output), subset);
     console.log(`[fonts] ${spec.output} ${(subset.length / 1024).toFixed(1)} KiB`);
   }
+
+  await writeFile(manifestPath, JSON.stringify(await buildState(glyphs), null, 2));
+  console.log("[fonts] 已更新 public/fonts。");
 }
 
 await main();
