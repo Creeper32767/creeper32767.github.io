@@ -34,20 +34,6 @@ const props = withDefaults(
       { label: "footer.contentLinks.readerCard", to: "/projects/reader-card", icon: "book", section: "footer.toolsAndContent" },
       { label: "footer.contentLinks.captureScreen", to: "/projects/capture-screen", icon: "apps", section: "footer.toolsAndContent" },
       { label: "footer.contentLinks.colorConverter", to: "/projects/color-convertor", icon: "apps", section: "footer.toolsAndContent" },
-      {
-        label: "navigation.github",
-        to: "https://github.com/Creeper32767",
-        external: true,
-        icon: "globe",
-        section: "footer.sitemap",
-      },
-      {
-        label: "navigation.followX",
-        to: "https://x.com/ConsoleCreeper",
-        external: true,
-        icon: "globe",
-        section: "footer.sitemap",
-      },
     ],
   },
 );
@@ -112,6 +98,8 @@ const isCommandOpen = ref(false);
 const commandGroups = computed(() => {
   const groups = new Map<string, NavigationItem[]>();
   for (const item of navigationItems.value) {
+    if (item.external) continue;
+
     const section = item.section ?? "navigation.panelTitle";
     const group = groups.get(section) ?? [];
     group.push(item);
@@ -191,8 +179,9 @@ watch(
       class="font-ui-rounded fixed top-4 left-1/2 z-50 flex min-h-16 w-[calc(100%-2rem)] sm:max-w-4/5 -translate-x-1/2 flex-col items-stretch gap-3 rounded-2xl border border-border/70 bg-background/80 px-5 py-3 shadow-lg shadow-slate-900/5 backdrop-blur-xl supports-backdrop-filter:bg-background/65 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:py-0">
       <div class="order-1 flex w-full items-center justify-between sm:contents">
         <slot name="brand">
-          <NuxtLink class="flex items-center gap-3 rounded-xl text-foreground focus-visible:border-paw-pink focus-visible:ring-2 focus-visible:ring-paw-pink/20 focus-visible:outline-none" :to="localePath('/')"
-            aria-label="Creeper32767 home">
+          <NuxtLink
+            class="flex items-center gap-3 rounded-xl text-foreground focus-visible:border-paw-pink focus-visible:ring-2 focus-visible:ring-paw-pink/20 focus-visible:outline-none"
+            :to="localePath('/')" aria-label="Creeper32767 home">
             <Avatar class="size-10 border-2 border-background shadow-sm">
               <AvatarImage as-child src="/images/aurelian-avatar.webp">
                 <NuxtImg preload src="/images/aurelian-avatar.webp" alt="Creeper32767 Logo" width="96" height="96"
@@ -216,9 +205,9 @@ watch(
           </NuxtLink>
         </nav>
         <span aria-hidden="true"
-          class="pointer-events-none absolute inset-y-0 left-0 z-10 w-5 bg-gradient-to-r from-background to-transparent" />
+          class="pointer-events-none absolute inset-y-0 left-0 z-10 w-5 bg-linear-to-r from-background to-transparent" />
         <span aria-hidden="true"
-          class="pointer-events-none absolute inset-y-0 right-0 z-10 w-5 bg-gradient-to-l from-background to-transparent" />
+          class="pointer-events-none absolute inset-y-0 right-0 z-10 w-5 bg-linear-to-l from-background to-transparent" />
         <button v-if="canScrollLeft" type="button"
           class="absolute top-0 left-0 z-20 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background text-muted shadow-sm transition-colors hover:text-primary-ink focus-visible:border-paw-pink focus-visible:ring-2 focus-visible:ring-paw-pink/20 focus-visible:outline-none"
           :aria-label="t('navigation.scrollLeft')" @click="scrollRoutes(-1)">

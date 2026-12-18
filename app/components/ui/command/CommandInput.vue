@@ -13,6 +13,7 @@ defineOptions({
 
 const props = defineProps<ListboxFilterProps & {
   class?: HTMLAttributes["class"]
+  wrapperClass?: HTMLAttributes["class"]
 }>()
 
 const delegatedProps = reactiveOmit(props, "class")
@@ -23,7 +24,7 @@ const { filterState } = useCommand()
 </script>
 
 <template>
-  <div data-slot="command-input-wrapper" class="flex h-9 items-center gap-2 border-b px-3">
+  <div data-slot="command-input-wrapper" :class="cn('flex h-9 items-center gap-2 border-b px-3', props.wrapperClass)">
     <Search20Regular class="size-4 shrink-0 opacity-50" />
     <ListboxFilter v-bind="{ ...forwardedProps, ...$attrs }" v-model="filterState.search" data-slot="command-input"
       auto-focus
