@@ -593,7 +593,7 @@ async function exportCard() {
               </Field>
               <div class="mt-4 rounded-lg border border-border">
                 <button type="button"
-                  class="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  class="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:border-paw-pink focus-visible:ring-paw-pink/20"
                   :aria-expanded="showExamples" aria-controls="recommended-examples"
                   @click="showExamples = !showExamples">
                   推荐示例（{{ examples.length }}）

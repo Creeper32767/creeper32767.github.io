@@ -745,7 +745,7 @@ function clearPaste() {
             <Popover :open="sliderPopoverOpen[item.key]" @update:open="sliderPopoverOpen[item.key] = $event">
               <PopoverTrigger as-child>
                 <button type="button"
-                  class="justify-self-end rounded-md px-1.5 py-1 text-right font-mono-data text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  class="justify-self-end rounded-md px-1.5 py-1 text-right font-mono-data text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:border-paw-pink focus-visible:ring-paw-pink/20"
                   :aria-label="`调整 ${item.label}，当前值 ${getSliderDisplay(item)}${item.suffix}`"
                   @click="openSliderEditor(item)">
                   {{ getSliderDisplay(item) }}{{ item.suffix }}

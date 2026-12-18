@@ -24,6 +24,6 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
         class="bg-primary absolute data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full" />
     </SliderTrack>
     <SliderThumb v-for="(_, key) in (modelValue ?? [])" :key="key" data-slot="slider-thumb"
-      class="border-primary bg-background ring-ring/50 block size-4 shrink-0 rounded-full border shadow-sm transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50" />
+      class="border-primary bg-background ring-paw-pink/20 block size-4 shrink-0 rounded-full border shadow-sm transition-[color,box-shadow] hover:ring-4 focus-visible:border-paw-pink focus-visible:ring-paw-pink/20 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50" />
   </SliderRoot>
 </template>

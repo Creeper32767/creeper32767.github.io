@@ -191,7 +191,7 @@ watch(
       class="font-ui-rounded fixed top-4 left-1/2 z-50 flex min-h-16 w-[calc(100%-2rem)] sm:max-w-4/5 -translate-x-1/2 flex-col items-stretch gap-3 rounded-2xl border border-border/70 bg-background/80 px-5 py-3 shadow-lg shadow-slate-900/5 backdrop-blur-xl supports-backdrop-filter:bg-background/65 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:py-0">
       <div class="order-1 flex w-full items-center justify-between sm:contents">
         <slot name="brand">
-          <NuxtLink class="flex items-center gap-3 text-foreground" :to="localePath('/')"
+          <NuxtLink class="flex items-center gap-3 rounded-xl text-foreground focus-visible:border-paw-pink focus-visible:ring-2 focus-visible:ring-paw-pink/20 focus-visible:outline-none" :to="localePath('/')"
             aria-label="Creeper32767 home">
             <Avatar class="size-10 border-2 border-background shadow-sm">
               <AvatarImage as-child src="/images/aurelian-avatar.webp">
@@ -209,7 +209,7 @@ watch(
         <nav ref="routeScrollRef" class="header-route-scroll flex w-full min-w-0 items-center gap-1 overflow-x-auto"
           :aria-label="t('navigation.panelTitle')">
           <NuxtLink v-for="item in directRouteItems" :key="`${item.label}-${String(item.to)}`" :to="item.to"
-            class="shrink-0 rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-muted/20 hover:text-primary-ink"
+            class="shrink-0 rounded-lg border border-transparent px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-muted/20 hover:text-primary-ink focus-visible:border-paw-pink focus-visible:ring-2 focus-visible:ring-paw-pink/20 focus-visible:outline-none"
             :class="{ 'bg-primary/10 text-primary-ink': isCurrentRoute(item) }"
             :aria-current="isCurrentRoute(item) ? 'page' : undefined">
             {{ t(item.label) }}
@@ -220,12 +220,12 @@ watch(
         <span aria-hidden="true"
           class="pointer-events-none absolute inset-y-0 right-0 z-10 w-5 bg-gradient-to-l from-background to-transparent" />
         <button v-if="canScrollLeft" type="button"
-          class="absolute top-0 left-0 z-20 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background text-muted shadow-sm transition-colors hover:text-primary-ink"
+          class="absolute top-0 left-0 z-20 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background text-muted shadow-sm transition-colors hover:text-primary-ink focus-visible:border-paw-pink focus-visible:ring-2 focus-visible:ring-paw-pink/20 focus-visible:outline-none"
           :aria-label="t('navigation.scrollLeft')" @click="scrollRoutes(-1)">
           <ChevronLeft20Regular class="size-3.5" aria-hidden="true" />
         </button>
         <button v-if="canScrollRight" type="button"
-          class="absolute top-0 right-0 z-20 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background text-muted shadow-sm transition-colors hover:text-primary-ink"
+          class="absolute top-0 right-0 z-20 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background text-muted shadow-sm transition-colors hover:text-primary-ink focus-visible:border-paw-pink focus-visible:ring-2 focus-visible:ring-paw-pink/20 focus-visible:outline-none"
           :aria-label="t('navigation.scrollRight')" @click="scrollRoutes(1)">
           <ChevronRight20Regular class="size-3.5" aria-hidden="true" />
         </button>

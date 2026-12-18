@@ -18,7 +18,7 @@ const delegatedProps = reactiveOmit(props, "class")
 <template>
   <ScrollAreaRoot data-slot="scroll-area" v-bind="delegatedProps" :class="cn('relative', props.class)">
     <ScrollAreaViewport data-slot="scroll-area-viewport"
-      class="focus-visible:ring-ring/50 size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-3 focus-visible:outline-1">
+      class="focus-visible:border-paw-pink focus-visible:ring-paw-pink/20 size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-3">
       <slot />
     </ScrollAreaViewport>
     <ScrollBar />

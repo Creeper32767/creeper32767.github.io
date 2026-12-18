@@ -120,7 +120,7 @@ function itemDelay(index: number): string {
               <Item v-for="item in group.items" :key="`${item.label}-${item.animationIndex}`" size="sm"
                 class="navigation-item rounded-xl p-0" :class="{ 'navigation-item-current': item.isCurrent }"
                 :style="{ '--item-delay': itemDelay(item.animationIndex) }">
-                <NuxtLink class="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-muted
+                <NuxtLink class="flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-3 text-sm font-medium text-muted focus-visible:border-paw-pink focus-visible:ring-2 focus-visible:ring-paw-pink/20 focus-visible:outline-none
                   hover:bg-muted/20 hover:text-primary-ink" :to="item.to"
                   :aria-current="item.isCurrent ? 'page' : undefined" @click="emit('close')">
                   <ItemMedia variant="icon" class="navigation-item-icon text-primary-ink">
@@ -140,7 +140,7 @@ function itemDelay(index: number): string {
         <Item v-for="item in navigation.footerItems" :key="`${item.label}-${item.animationIndex}`" size="sm"
           class="navigation-item rounded-xl p-0" :class="{ 'navigation-item-current': item.isCurrent }"
           :style="{ '--item-delay': itemDelay(item.animationIndex) }">
-          <NuxtLink class="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-muted
+          <NuxtLink class="flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-3 text-sm font-medium text-muted focus-visible:border-paw-pink focus-visible:ring-2 focus-visible:ring-paw-pink/20 focus-visible:outline-none
             hover:bg-muted/20 hover:text-primary-ink" :to="item.to"
             :aria-current="item.isCurrent ? 'page' : undefined" @click="emit('close')">
             <ItemMedia variant="icon" class="navigation-item-icon text-primary-ink">

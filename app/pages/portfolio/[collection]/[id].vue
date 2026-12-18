@@ -167,7 +167,7 @@ useSiteSeo({
             <p class="mt-2">{{ t("portfolio.licenseDescription") }}</p>
             <p class="mt-2">
               <NuxtLink to="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer"
-                class="font-medium text-link underline decoration-decor underline-offset-4 transition-colors hover:text-link-hover focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2">
+                class="font-medium text-link underline decoration-decor underline-offset-4 transition-colors hover:text-link-hover focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:border-paw-pink focus-visible:ring-paw-pink/20 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-2">
                 {{ t("portfolio.licenseReference") }}
                 <Open16Regular class="inline-block size-4 align-[-0.2em]" aria-hidden="true" />
               </NuxtLink>
