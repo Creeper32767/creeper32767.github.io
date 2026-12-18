@@ -42,6 +42,7 @@ export interface PortfolioMetadataField {
 interface PortfolioPassageSource {
   id: string;
   title: string;
+  url?: string;
 }
 
 /**
@@ -109,23 +110,22 @@ export function usePortfolioCollectionTitle(
   );
 }
 
-/** 把作品条目转换为侧边栏目录使用的条目（考虑链接本地化）。 */
+/** 把作品条目转换为侧边栏目录使用的条目（/portfolio/* 为 no_prefix，使用无前缀 URL）。 */
 export function usePortfolioPassages(
   collection: MaybeRefOrGetter<string>,
   items: MaybeRefOrGetter<
     ReadonlyArray<PortfolioPassageSource> | null | undefined
   >,
 ) {
-  const localePath = useLocalePath();
-
   return computed<PortfolioPassage[]>(() => {
     const collectionValue = toValue(collection);
     return (toValue(items) ?? []).map((item) => ({
       id: item.id,
       title: item.title,
-      url: localePath(
+      // /portfolio/* 使用 no_prefix，不能走 localePath；优先使用元数据中已生成的无前缀 URL
+      url:
+        item.url ??
         `/portfolio/${collectionValue}/${encodeURIComponent(item.id)}`,
-      ),
     }));
   });
 }

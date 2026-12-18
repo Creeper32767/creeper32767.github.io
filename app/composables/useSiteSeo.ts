@@ -33,7 +33,7 @@ function stripLocalePrefix(path: string, locale: string): string {
 
 export function useSiteSeo(options: SiteSeoOptions = {}) {
   const route = useRoute();
-  const { locale, t } = useI18n();
+  const { locale, t, baseUrl } = useI18n();
   const requestUrl = useRequestURL();
 
   const seoKey = computed(
@@ -51,14 +51,20 @@ export function useSiteSeo(options: SiteSeoOptions = {}) {
   const type = computed(() => toValue(options.type) ?? "website");
   const image = computed(() => toValue(options.image));
   const siteName = computed(() => t("seo.siteName"));
+  const siteOrigin = computed(() => baseUrl.value || requestUrl.origin);
   const canonical = computed(() =>
-    new URL(route.fullPath, requestUrl.origin).toString(),
+    new URL(route.fullPath, siteOrigin.value).toString(),
   );
+  // i18n: false 的 no_prefix 路由无法被 useLocaleHead 解析出 canonical
+  const isUnlocalizedRoute = computed(() => route.meta.i18n === false);
 
   // html lang / canonical / hreflang / og:locale 由 useLocaleHead 统一输出，这里不再重复设置
   useHead(() => {
     return {
       title: title.value,
+      link: isUnlocalizedRoute.value
+        ? [{ key: "canonical", rel: "canonical", href: canonical.value }]
+        : [],
       meta: [
         { name: "description", content: description.value },
         { name: "author", content: "Aurelian Herzog (Creeper32767)" },

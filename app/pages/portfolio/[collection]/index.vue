@@ -6,7 +6,8 @@ const { t } = useI18n();
 const localePath = useLocalePath();
 
 const collection = computed(() => String(route.params.collection));
-definePageMeta({ pageTransition: false });
+// /portfolio/* 使用 no_prefix：只注册无语言前缀的单一路由
+definePageMeta({ pageTransition: false, i18n: false });
 
 const { data: meta, error: metaError } = await usePortfolioCollectionMeta(collection);
 
@@ -76,7 +77,7 @@ useSiteSeo({
 
       <div v-if="filteredItems.length" class="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <TransitionLink v-for="(item, index) in filteredItems" :key="item.id" v-reveal="Math.min(index, 5) * 70"
-          :href="localePath(`/portfolio/${collection}/${encodeURIComponent(item.id)}`)" target="_self" unstyled
+          :href="item.url" target="_self" unstyled
           class="group flex w-full flex-col overflow-hidden rounded-2xl border border-line bg-portfolio-card text-left text-foreground shadow-(--shadow-warm) transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-1 hover:border-primary/35 hover:shadow-lg dark:border-line-strong"
           :shared-id="sharedHeroId(item.id)" :aria-label="`${t('portfolio.readMore')}: ${item.title}`"
           :data-shared-id="sharedHeroId(item.id)">

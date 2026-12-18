@@ -44,6 +44,10 @@ function absoluteUrl(route) {
   return route === "/" ? `${baseUrl}/` : `${baseUrl}${route}`;
 }
 
+function isNoPrefixRoute(route) {
+  return route.startsWith("/portfolio/");
+}
+
 function collectRoutes() {
   const routes = new Set(staticRoutes);
   const indexPath = resolve(metadataDirectory, "index.json");
@@ -85,8 +89,18 @@ function buildSitemap(routes) {
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
   ];
+  let urlCount = 0;
 
   for (const route of routes) {
+    // /portfolio/* 作品页使用 no_prefix：所有语言共用同一个无前缀 URL
+    if (isNoPrefixRoute(route)) {
+      lines.push("  <url>");
+      lines.push(`    <loc>${escapeXml(absoluteUrl(route))}</loc>`);
+      lines.push("  </url>");
+      urlCount += 1;
+      continue;
+    }
+
     const alternates = locales.map((locale) => ({
       locale,
       href: absoluteUrl(localePath(route, locale)),
@@ -106,14 +120,16 @@ function buildSitemap(routes) {
       );
       lines.push("  </url>");
     }
+    urlCount += alternates.length;
   }
 
   lines.push("</urlset>", "");
-  return lines.join("\n");
+  return { xml: lines.join("\n"), urlCount };
 }
 
 const routes = collectRoutes();
-writeFileSync(resolve(publicDirectory, "sitemap.xml"), buildSitemap(routes));
+const { xml, urlCount } = buildSitemap(routes);
+writeFileSync(resolve(publicDirectory, "sitemap.xml"), xml);
 console.log(
-  `Generated sitemap.xml with ${routes.length} routes (${routes.length * locales.length} URLs).`,
+  `Generated sitemap.xml with ${routes.length} routes (${urlCount} URLs).`,
 );

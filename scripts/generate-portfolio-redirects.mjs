@@ -1,0 +1,117 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const rootDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const metadataDirectory = resolve(rootDirectory, "meta");
+const outputDirectory = resolve(rootDirectory, ".output/public");
+const baseUrl = "https://creeper32767.github.io";
+// 默认语言 zh-CN 不带前缀，因此只有这三个语言存在旧版前缀地址
+const legacyLocales = ["en", "ja", "zh-TW"];
+
+function readJson(filePath) {
+  return JSON.parse(readFileSync(filePath, "utf8"));
+}
+
+function escapeHtml(value) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+/** 把 URL 编码的路由还原成文件系统路径（GitHub Pages 会解码请求路径）。 */
+function decodeRoute(route) {
+  return route
+    .split("/")
+    .map((segment) => {
+      try {
+        return decodeURIComponent(segment);
+      } catch {
+        return segment;
+      }
+    })
+    .join("/");
+}
+
+function collectRoutes() {
+  const routes = new Set();
+  const indexPath = resolve(metadataDirectory, "index.json");
+  if (!existsSync(indexPath)) {
+    return [];
+  }
+
+  const index = readJson(indexPath);
+  for (const collection of index.collections ?? []) {
+    if (!collection?.key) continue;
+
+    const collectionRoute = `/portfolio/${encodeURIComponent(collection.key)}`;
+    routes.add(collectionRoute);
+
+    const metaPath = collection.metaPath
+      ? resolve(rootDirectory, collection.metaPath)
+      : resolve(metadataDirectory, `${collection.key}.json`);
+    if (!existsSync(metaPath)) continue;
+
+    const meta = readJson(metaPath);
+    for (const item of meta.items ?? []) {
+      if (typeof item.url === "string" && item.url.startsWith("/portfolio/")) {
+        routes.add(item.url);
+      } else if (item.id) {
+        routes.add(`${collectionRoute}/${encodeURIComponent(item.id)}`);
+      }
+    }
+  }
+
+  return [...routes];
+}
+
+function redirectHtml(route, locale) {
+  const href = escapeHtml(route);
+  const canonical = escapeHtml(`${baseUrl}${route}`);
+  return `<!DOCTYPE html>
+<html lang="${locale}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redirecting…</title>
+<meta http-equiv="refresh" content="0; url=${href}">
+<link rel="canonical" href="${canonical}">
+<meta name="robots" content="noindex">
+<script>location.replace(${JSON.stringify(route)} + location.search + location.hash);</script>
+</head>
+<body>
+<p>Redirecting to <a href="${href}">${canonical}</a>…</p>
+</body>
+</html>
+`;
+}
+
+if (!existsSync(outputDirectory)) {
+  console.error(
+    "[redirects] .output/public 不存在，请先运行 nuxt generate 生成静态站点。",
+  );
+  process.exit(1);
+}
+
+const routes = collectRoutes();
+let count = 0;
+
+for (const route of routes) {
+  const routePath = decodeRoute(route).replace(/^\//, "");
+  for (const locale of legacyLocales) {
+    const filePath = resolve(outputDirectory, locale, routePath, "index.html");
+    // 不覆盖真实页面（例如仍然保留语言前缀的索引页）
+    if (existsSync(filePath)) continue;
+
+    mkdirSync(dirname(filePath), { recursive: true });
+    writeFileSync(filePath, redirectHtml(route, locale));
+    count += 1;
+  }
+}
+
+console.log(
+  `Generated ${count} legacy portfolio redirect pages for ${routes.length} routes.`,
+);

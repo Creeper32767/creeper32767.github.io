@@ -1,13 +1,13 @@
 <script setup lang="ts">
 
-const { locale, locales, t } = useI18n();
-const switchLocalePath = useSwitchLocalePath();
+const { locale, locales, t, setLocale } = useI18n();
 
 type SupportedLocale = "zh-CN" | "en" | "ja" | "zh-TW";
 
+// setLocale 会在带语言前缀的路由上跳转到对应语言路径；
+// 在 /portfolio/* 这类 no_prefix 路由上只切换界面语言，URL 保持不变
 function changeLocale(nextLocale: SupportedLocale) {
-  const path = switchLocalePath(nextLocale);
-  if (path) void navigateTo(path, { redirectCode: 302 });
+  void setLocale(nextLocale);
 }
 </script>
 

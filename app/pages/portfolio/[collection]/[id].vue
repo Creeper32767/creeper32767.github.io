@@ -6,7 +6,8 @@ import {
 } from "@ntkrnl64/fluentui-vue-icons";
 import type { TocLink } from "@nuxt/content";
 
-definePageMeta({ pageTransition: false });
+// /portfolio/* 使用 no_prefix：只注册无语言前缀的单一路由
+definePageMeta({ pageTransition: false, i18n: false });
 
 const route = useRoute();
 const { t } = useI18n();
@@ -99,7 +100,7 @@ useSiteSeo({
 <template>
   <LayoutPortfolioPresentation :breadcrumbs="[
     { label: t('portfolio.title'), href: localePath('/portfolio') },
-    { label: collectionTitle, href: localePath(`/portfolio/${collection}`) },
+    { label: collectionTitle, href: `/portfolio/${collection}` },
     { label: title },
   ]" :passages="passages" :current-id="id" :headings="headings" class="paper-texture dark:paper-texture-dark">
     <template #header>

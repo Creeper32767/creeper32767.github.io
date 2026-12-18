@@ -45,11 +45,12 @@ const portfolioRoutes = getPortfolioRoutes(process.cwd());
 // 字体 glyph 在配置加载时扫描内容生成，避免对动态博客标题写死字符集。
 const fontGlyphs = collectFontGlyphs(process.cwd());
 
-// 为 @nuxtjs/i18n 的 pruned 生成附带语言前缀变体
+// 只有 /portfolio 索引页按语言生成前缀变体；
+// /portfolio/* 作品页通过 definePageMeta({ i18n: false }) 使用 no_prefix，只生成无前缀路由
 const i18nLocalePrefixes = ["en", "ja", "zh-TW"];
 
-const localizedPortfolioRoutes = portfolioRoutes.flatMap((route) =>
-  i18nLocalePrefixes.map((locale) => `/${locale}${route}`),
+const localizedPortfolioRoutes = i18nLocalePrefixes.map(
+  (locale) => `/${locale}/portfolio`,
 );
 
 // 这些依赖按需加载，不能被 vendor 分组提前合并到首屏 chunk
@@ -236,6 +237,9 @@ export default defineNuxtConfig({
       },
     ],
     langDir: "locales",
+    // 路由本地化配置统一来自 definePageMeta({ i18n })，
+    // 不再扫描已弃用的 defineI18nRoute() 宏
+    customRoutes: "meta",
     detectBrowserLanguage: {
       useCookie: true,
       cookieKey: "i18n_redirected",
