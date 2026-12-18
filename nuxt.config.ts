@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 
 import { collectFontGlyphs } from "./scripts/font-glyphs.mjs";
+import { resolveCanonicalSiteUrl } from "./scripts/site-url.mjs";
 
 interface PortfolioMeta {
   collection: string;
@@ -52,6 +53,9 @@ const i18nLocalePrefixes = ["en", "ja", "zh-TW"];
 const localizedPortfolioRoutes = i18nLocalePrefixes.map(
   (locale) => `/${locale}/portfolio`,
 );
+
+// 默认自规范化：CANONICAL_SITE_URL 未设置时使用当前部署的 SITE_URL
+const canonicalSiteUrl = resolveCanonicalSiteUrl();
 
 // 这些依赖按需加载，不能被 vendor 分组提前合并到首屏 chunk
 const lazyDependencyMarkers = [
@@ -207,7 +211,7 @@ export default defineNuxtConfig({
   },
 
   i18n: {
-    baseUrl: "https://creeper32767.github.io",
+    baseUrl: canonicalSiteUrl,
     strategy: "prefix_except_default",
     defaultLocale: "zh-CN",
     locales: [

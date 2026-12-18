@@ -1,13 +1,38 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { resolveCanonicalSiteUrl } from "./site-url.mjs";
 
 const rootDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const metadataDirectory = resolve(rootDirectory, "meta");
 const outputDirectory = resolve(rootDirectory, ".output/public");
-const baseUrl = "https://creeper32767.github.io";
+const baseUrl = resolveCanonicalSiteUrl();
 // 默认语言 zh-CN 不带前缀，因此只有这三个语言存在旧版前缀地址
 const legacyLocales = ["en", "ja", "zh-TW"];
+const deployTargets = new Set(["netlify", "cloudflare", "github"]);
+const requestedDeployTarget =
+  process.env.DEPLOY_TARGET ||
+  (process.env.NETLIFY
+    ? "netlify"
+    : process.env.CF_PAGES
+      ? "cloudflare"
+      : "github");
+const deployTarget = deployTargets.has(requestedDeployTarget)
+  ? requestedDeployTarget
+  : "github";
+
+if (deployTarget !== requestedDeployTarget) {
+  console.warn(
+    `[redirects] 未知的 DEPLOY_TARGET "${requestedDeployTarget}"，按 github 处理。`,
+  );
+}
 
 function readJson(filePath) {
   return JSON.parse(readFileSync(filePath, "utf8"));
@@ -89,6 +114,15 @@ function redirectHtml(route, locale) {
 `;
 }
 
+/** Netlify 需要 `!` 强制覆盖已存在的静态占位页；Cloudflare 不支持 `!`。 */
+function buildRedirects(routes, target) {
+  const force = target === "netlify" ? "!" : "";
+  const lines = routes.flatMap((route) =>
+    legacyLocales.map((locale) => `/${locale}${route}  ${route}  301${force}`),
+  );
+  return `${lines.join("\n")}\n`;
+}
+
 if (!existsSync(outputDirectory)) {
   console.error(
     "[redirects] .output/public 不存在，请先运行 nuxt generate 生成静态站点。",
@@ -112,6 +146,19 @@ for (const route of routes) {
   }
 }
 
+if (deployTarget !== "github") {
+  writeFileSync(
+    resolve(outputDirectory, "_redirects"),
+    buildRedirects(routes, deployTarget),
+  );
+  console.log(
+    `Generated _redirects for ${deployTarget} with ${routes.length * legacyLocales.length} rules.`,
+  );
+} else {
+  // 清理上一次构建可能留下的平台专用文件
+  rmSync(resolve(outputDirectory, "_redirects"), { force: true });
+}
+
 console.log(
-  `Generated ${count} legacy portfolio redirect pages for ${routes.length} routes.`,
+  `Generated ${count} legacy portfolio redirect pages for ${routes.length} routes (canonical: ${baseUrl}).`,
 );

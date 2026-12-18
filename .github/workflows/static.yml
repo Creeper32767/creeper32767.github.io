@@ -44,6 +44,9 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build static site
         run: pnpm generate
+        env:
+          SITE_URL: https://creeper32767.github.io
+          DEPLOY_TARGET: github
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

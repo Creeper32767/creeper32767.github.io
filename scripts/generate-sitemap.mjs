@@ -2,10 +2,12 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { resolveSiteUrl } from "./site-url.mjs";
+
 const rootDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const metadataDirectory = resolve(rootDirectory, "meta");
 const publicDirectory = resolve(rootDirectory, "public");
-const baseUrl = "https://creeper32767.github.io";
+const baseUrl = resolveSiteUrl();
 const defaultLocale = "zh-CN";
 const locales = ["zh-CN", "en", "ja", "zh-TW"];
 
@@ -130,6 +132,13 @@ function buildSitemap(routes) {
 const routes = collectRoutes();
 const { xml, urlCount } = buildSitemap(routes);
 writeFileSync(resolve(publicDirectory, "sitemap.xml"), xml);
-console.log(
-  `Generated sitemap.xml with ${routes.length} routes (${urlCount} URLs).`,
+writeFileSync(
+  resolve(publicDirectory, "robots.txt"),
+  ["User-Agent: *", "Disallow:", "", `Sitemap: ${baseUrl}/sitemap.xml`, ""].join(
+    "\n",
+  ),
 );
+console.log(
+  `Generated sitemap.xml with ${routes.length} routes (${urlCount} URLs) for ${baseUrl}.`,
+);
+console.log(`Generated robots.txt for ${baseUrl}.`);

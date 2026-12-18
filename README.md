@@ -84,7 +84,30 @@ The available commands are defined in [`package.json`](./package.json).
 
 ## Deployment
 
-The repository includes a GitHub Actions workflow for GitHub Pages deployment. The workflow installs dependencies, runs `pnpm generate` to build the static site (including regenerated font subsets), and uploads `.output/public`. Deployments are triggered by pushes to the `main` branch and can also be started manually from the Actions tab.
+The site is deployed as static output (`.output/public`) to GitHub Pages, Netlify, and Cloudflare Pages. `sitemap.xml` and `robots.txt` are generated at build time and are not tracked in git.
+
+### Site URL
+
+All absolute URLs (sitemap, `robots.txt`, canonical, hreflang, `og:url`) use the URL of the deployment being built:
+
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `SITE_URL` | Deployment URL used by `sitemap.xml` and `robots.txt` | `https://creeper32767.github.io` |
+| `CANONICAL_SITE_URL` | Canonical / hreflang / `og:url` origin | `SITE_URL` (self-canonical) |
+
+`SITE_URL` falls back to `NUXT_PUBLIC_SITE_URL`, then Netlify's `URL`, then Cloudflare's `CF_PAGES_URL`, then the GitHub Pages default. Set `SITE_URL` explicitly when using a custom domain.
+
+`CANONICAL_SITE_URL` is optional. Leave it unset for self-canonical deployments (the default); set it only if every deployment should point canonical URLs at one primary domain.
+
+### Platform settings
+
+- **GitHub Pages**: the workflow sets `SITE_URL=https://creeper32767.github.io`.
+- **Netlify**: build command `pnpm generate`, publish directory `.output/public`. `URL` is detected automatically; set `SITE_URL` for a custom domain. Legacy portfolio URLs are emitted as `_redirects` with `301!`.
+- **Cloudflare Pages**: build command `pnpm generate`, output directory `.output/public`. `CF_PAGES_URL` is detected automatically; set `SITE_URL` for a custom domain. Legacy portfolio URLs are emitted as `_redirects` with `301`.
+
+`DEPLOY_TARGET=netlify|cloudflare|github` overrides platform detection for the redirect file. Each platform should build from source so the correct redirect variant is generated.
+
+The repository also includes a GitHub Actions workflow for GitHub Pages deployment. The workflow installs dependencies, runs `pnpm generate` to build the static site (including regenerated font subsets), and uploads `.output/public`. Deployments are triggered by pushes to the `main` branch and can also be started manually from the Actions tab.
 
 See the [Nuxt deployment documentation](https://nuxt.com/docs/getting-started/deployment) and [GitHub Pages documentation](https://docs.github.com/en/pages) for additional details.
 
