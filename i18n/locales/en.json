@@ -171,6 +171,7 @@
     "returnPrevious": "Back to previous",
     "allPassages": "All passages",
     "onThisPage": "On this page",
+    "showAllHeadings": "Show all sections",
     "collectionWorks": "All works",
     "searchPlaceholder": "Search works",
     "noSearchResults": "No matching works found.",
@@ -195,6 +196,9 @@
       "argumentation": "Argumentation",
       "classics": "Classics",
       "contemporary": "Contemporary",
+      "design": "Design",
+      "development": "Development",
+      "frontend": "Frontend",
       "history": "History",
       "modern-poetry": "Modern poetry",
       "novel": "Novel",
@@ -228,6 +232,25 @@
           {
             "text": "Creating and following principles in personal life and work can help us make better decisions.",
             "source": "Ray Dalio, Principles"
+          }
+        ]
+      },
+      "development": {
+        "title": "Development",
+        "subtitle": "Design & engineering",
+        "description": "Notes on design systems, frontend implementation, and interaction details.",
+        "entries": [
+          {
+            "text": "The only way to do great work is to love what you do.",
+            "source": "Steve Jobs"
+          },
+          {
+            "text": "Perfection is achieved, not when there is nothing more to add, but when there is nothing left to take away.",
+            "source": "Antoine de Saint-Exupery"
+          },
+          {
+            "text": "The best way to predict the future is to invent it.",
+            "source": "Alan Kay"
           }
         ]
       },

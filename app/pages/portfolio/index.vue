@@ -3,6 +3,7 @@ import type { Component } from "vue";
 import {
   BookOpen16Filled,
   BookStar20Regular,
+  Code16Filled,
   Edit16Filled,
   TextQuote16Regular,
 } from "@ntkrnl64/fluentui-vue-icons";
@@ -19,6 +20,7 @@ interface PortfolioIndex {
 
 const collectionIcons: Record<string, Component> = {
   books: BookStar20Regular,
+  development: Code16Filled,
   poems: TextQuote16Regular,
   writings: Edit16Filled,
 };

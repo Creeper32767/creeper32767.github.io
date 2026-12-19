@@ -171,6 +171,7 @@
     "returnPrevious": "返回上一頁",
     "allPassages": "全部文章",
     "onThisPage": "本頁導覽",
+    "showAllHeadings": "展開全部章節",
     "collectionWorks": "全部作品",
     "searchPlaceholder": "搜尋作品",
     "noSearchResults": "沒有找到符合的作品。",
@@ -195,6 +196,9 @@
       "argumentation": "議論",
       "classics": "古典",
       "contemporary": "當代",
+      "design": "設計",
+      "development": "開發",
+      "frontend": "前端",
       "history": "歷史",
       "modern-poetry": "現代詩",
       "novel": "小說",
@@ -228,6 +232,25 @@
           {
             "text": "制定並遵循個人和工作中的原則，可以幫助我們做出更好的決策。",
             "source": "瑞·達利歐《原則》"
+          }
+        ]
+      },
+      "development": {
+        "title": "開發",
+        "subtitle": "Design & engineering",
+        "description": "記錄網站設計系統、前端實作與互動細節的開發手記。",
+        "entries": [
+          {
+            "text": "成就偉大工作的唯一方法，就是熱愛你所做的事。",
+            "source": "史蒂夫・賈伯斯"
+          },
+          {
+            "text": "完美不是無可添加，而是無可刪減。",
+            "source": "安托萬・德・聖修伯里"
+          },
+          {
+            "text": "預測未來的最好方式，就是創造未來。",
+            "source": "艾倫・凱"
           }
         ]
       },

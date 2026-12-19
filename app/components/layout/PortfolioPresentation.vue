@@ -121,6 +121,31 @@ const passageGroups = computed(() => {
   return Array.from(groups, ([initial, items]) => ({ initial, items }));
 });
 
+// 侧栏「本页导航」只展示前若干项，避免长文章把侧栏撑得过长；
+// 超出部分通过同一个 Badge 样式的「...」展开。
+const HEADING_PREVIEW_COUNT = 5;
+const showAllHeadings = ref(false);
+const hasMoreHeadings = computed(
+  () => props.headings.length > HEADING_PREVIEW_COUNT,
+);
+const visibleHeadings = computed(() =>
+  showAllHeadings.value
+    ? props.headings
+    : props.headings.slice(0, HEADING_PREVIEW_COUNT),
+);
+
+watch(
+  () => props.headings,
+  () => {
+    showAllHeadings.value = false;
+  },
+);
+
+/** 去掉中文序号后的多余空格，保证「一、标题」紧凑显示。 */
+function formatHeadingTitle(title: string) {
+  return title.replace(/^([一二三四五六七八九十百]+、)\s+/, "$1");
+}
+
 // 右键菜单：在新标签页打开 / 复制链接
 function getPassageUrl(passage: Passage): string {
   return new URL(passage.url ?? window.location.href, window.location.origin).href;
@@ -224,12 +249,20 @@ async function copyPassageLink(passage: Passage) {
               {{ t("portfolio.onThisPage") }}
             </h2>
             <nav :aria-label="t('portfolio.onThisPage')">
-              <ul class="space-y-2.5 max-lg:flex max-lg:flex-wrap max-lg:gap-2">
-                <li v-for="heading in props.headings" :key="heading.id">
+              <ul id="portfolio-headings" class="space-y-2.5 max-lg:flex max-lg:flex-wrap max-lg:gap-2">
+                <li v-for="heading in visibleHeadings" :key="heading.id">
                   <Badge as="a" :href="`#${heading.id}`" variant="outline" target="_self"
-                    class="max-w-full wrap-anywhere px-2.5 py-1.5 text-[0.75rem] font-normal leading-normal text-muted hover:border-primary hover:text-primary-ink max-lg:text-[0.8rem]"
+                    class="max-w-full min-w-0 px-2.5 py-1.5 text-[0.75rem] font-normal leading-normal text-muted hover:border-primary hover:text-primary-ink max-lg:text-[0.8rem]"
                     :class="heading.level >= 3 ? 'lg:ml-2' : ''">
-                    {{ heading.title }}
+                    <span class="min-w-0 truncate">{{ formatHeadingTitle(heading.title) }}</span>
+                  </Badge>
+                </li>
+                <li v-if="hasMoreHeadings && !showAllHeadings">
+                  <Badge as="button" type="button" variant="outline" aria-controls="portfolio-headings"
+                    :aria-expanded="showAllHeadings" :aria-label="t('portfolio.showAllHeadings')"
+                    class="min-w-9 max-w-full px-2.5 py-1.5 text-[0.75rem] font-normal leading-normal text-muted hover:border-primary hover:text-primary-ink max-lg:text-[0.8rem]"
+                    @click="showAllHeadings = true">
+                    <span aria-hidden="true">...</span>
                   </Badge>
                 </li>
               </ul>

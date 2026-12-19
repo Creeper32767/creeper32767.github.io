@@ -1,12 +1,18 @@
 {
-  "generatedAt": "2026-12-06T09:31:36.013Z",
-  "total": 70,
+  "generatedAt": "2026-12-19T21:06:01.307Z",
+  "total": 71,
   "collections": [
     {
       "key": "books",
       "count": 1,
       "metaPath": "meta/books.json",
       "contentDir": "content/books"
+    },
+    {
+      "key": "development",
+      "count": 1,
+      "metaPath": "meta/development.json",
+      "contentDir": "content/development"
     },
     {
       "key": "poems",

@@ -171,6 +171,7 @@
     "returnPrevious": "返回上一页",
     "allPassages": "全部文章",
     "onThisPage": "本页导航",
+    "showAllHeadings": "展开全部章节",
     "collectionWorks": "全部作品",
     "searchPlaceholder": "搜索作品",
     "noSearchResults": "没有找到匹配的作品。",
@@ -195,6 +196,9 @@
       "argumentation": "议论",
       "classics": "古典",
       "contemporary": "当代",
+      "design": "设计",
+      "development": "开发",
+      "frontend": "前端",
       "history": "历史",
       "modern-poetry": "现代诗",
       "novel": "小说",
@@ -228,6 +232,25 @@
           {
             "text": "制定并遵循个人和工作中的原则，可以帮助我们做出更好的决策。",
             "source": "瑞·达利欧《原则》"
+          }
+        ]
+      },
+      "development": {
+        "title": "开发",
+        "subtitle": "Design & engineering",
+        "description": "记录网站设计系统、前端实现与交互细节的开发手记。",
+        "entries": [
+          {
+            "text": "成就伟大工作的唯一方法，就是热爱你所做的事。",
+            "source": "史蒂夫・乔布斯"
+          },
+          {
+            "text": "完美不是无可添加，而是无可删减。",
+            "source": "安托万・德・圣埃克苏佩里"
+          },
+          {
+            "text": "预测未来的最好方式，就是创造未来。",
+            "source": "艾伦・凯"
           }
         ]
       },

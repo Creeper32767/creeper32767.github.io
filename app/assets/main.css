@@ -338,6 +338,79 @@
       color-mix(in oklch, var(--app-primary) 7%, var(--app-background));
   }
 
+  /* MDC / Markdown 正文：恢复 Tailwind Preflight 重置掉的列表标记与表格样式 */
+  .mdc-content :where(p) {
+    margin-block: 1.25rem;
+  }
+
+  .mdc-content :where(h2) {
+    margin-block: 2.5rem 1rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .mdc-content :where(h3) {
+    margin-block: 2rem 0.75rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .mdc-content :where(h4) {
+    margin-block: 1.5rem 0.5rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .mdc-content :where(ul) {
+    list-style-type: disc;
+    margin-block: 1rem;
+    padding-inline-start: 1.5rem;
+  }
+
+  .mdc-content :where(ol) {
+    list-style-type: decimal;
+    margin-block: 1rem;
+    padding-inline-start: 1.5rem;
+  }
+
+  .mdc-content :where(li) {
+    margin-block: 0.35rem;
+  }
+
+  .mdc-content :where(li > p) {
+    margin-block: 0.25rem;
+  }
+
+  .mdc-content :where(ul ul) {
+    list-style-type: circle;
+  }
+
+  .mdc-content :where(ol ol) {
+    list-style-type: lower-alpha;
+  }
+
+  .mdc-content :where(ul ol, ol ul) {
+    margin-block: 0.5rem;
+  }
+
+  .mdc-content :where(table) {
+    width: 100%;
+    margin-block: 1.5rem;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  .mdc-content :where(th, td) {
+    border: 1px solid var(--app-border);
+    padding: 0.6rem 0.75rem;
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .mdc-content :where(thead) {
+    background: var(--app-surface-2);
+  }
+
   .detail-hero {
     background:
       radial-gradient(circle at 70% 30%,

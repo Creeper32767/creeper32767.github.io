@@ -171,6 +171,7 @@
     "returnPrevious": "前のページに戻る",
     "allPassages": "すべての文章",
     "onThisPage": "このページ",
+    "showAllHeadings": "すべてのセクションを表示",
     "collectionWorks": "すべての作品",
     "searchPlaceholder": "作品を検索",
     "noSearchResults": "一致する作品が見つかりません。",
@@ -195,6 +196,9 @@
       "argumentation": "論説",
       "classics": "古典",
       "contemporary": "現代",
+      "design": "デザイン",
+      "development": "開発",
+      "frontend": "フロントエンド",
       "history": "歴史",
       "modern-poetry": "現代詩",
       "novel": "小説",
@@ -228,6 +232,25 @@
           {
             "text": "個人と仕事における原則を定めて守ることは、より良い判断につながる。",
             "source": "レイ・ダリオ『PRINCIPLES』"
+          }
+        ]
+      },
+      "development": {
+        "title": "開発",
+        "subtitle": "Design & engineering",
+        "description": "デザインシステム、フロントエンド実装、インタラクションの詳細を記録した開発ノート。",
+        "entries": [
+          {
+            "text": "素晴らしい仕事をする唯一の方法は、自分の仕事を愛することだ。",
+            "source": "スティーブ・ジョブズ"
+          },
+          {
+            "text": "付け加えるものがなくなるときではなく、取り除くものがなくなるときに、完成に達する。",
+            "source": "アントワーヌ・ド・サン＝テグジュペリ"
+          },
+          {
+            "text": "未来を予測する最良の方法は、それを発明することだ。",
+            "source": "アラン・ケイ"
           }
         ]
       },

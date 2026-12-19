@@ -157,7 +157,7 @@ useSiteSeo({
             </div>
           </section>
           <ContentRenderer :value="page"
-            class="text-base leading-8 text-foreground [&_h2]:mt-10 [&_h2]:mb-4 [&_h2]:text-2xl [&_h2]:font-bold [&_p]:my-5" />
+            class="mdc-content text-base leading-8 text-foreground" />
           <aside v-reveal class="mt-10 rounded-xl border border-border bg-surface-2 p-5 text-sm leading-6 text-muted"
             :aria-label="t('portfolio.licenseTitle')">
             <h2 class="font-semibold text-foreground">
