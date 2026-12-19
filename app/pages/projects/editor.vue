@@ -141,8 +141,7 @@ async function loadEditor() {
         outline: "none",
       },
       ".cm-scroller": {
-        fontFamily:
-          "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
+        fontFamily: "var(--font-mono)",
         lineHeight: "1.65",
         fontSize: "0.875rem",
       },

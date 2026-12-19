@@ -16,30 +16,50 @@ const ANIMATION_NAME = "reveal-rise";
 const MAX_DELAY = 800;
 
 let observer: IntersectionObserver | undefined;
+let fallbackObserver: IntersectionObserver | undefined;
 
 function normalizeOptions(value: RevealValue): RevealOptions {
   if (typeof value === "number") return { delay: value };
   return value ?? {};
 }
 
+function handleIntersection(entries: IntersectionObserverEntry[]) {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    observer?.unobserve(entry.target);
+    fallbackObserver?.unobserve(entry.target);
+    reveal(entry.target as HTMLElement);
+  }
+}
+
 function getObserver(): IntersectionObserver {
   if (!observer) {
-    observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          observer?.unobserve(entry.target);
-          reveal(entry.target as HTMLElement);
-        }
-      },
+    observer = new IntersectionObserver(handleIntersection, {
       // 元素顶部进入视口下缘 10% 以内时开始呈现，适配高度差异较大的卡片
-      { threshold: 0, rootMargin: "0px 0px -10% 0px" },
-    );
+      threshold: 0,
+      rootMargin: "0px 0px -10% 0px",
+    });
   }
   return observer;
 }
 
+/**
+ * 回退方案：页面最底部的元素（例如页脚版权栏）在最大滚动位置也无法越过
+ * 上面 -10% 的触发线，只用一个观察器会导致它们永远保持隐藏
+ * 这里使用完整视口作为触发区域；普通元素仍会先被 -10% 观察器触发
+ */
+function getFallbackObserver(): IntersectionObserver {
+  if (!fallbackObserver) {
+    fallbackObserver = new IntersectionObserver(handleIntersection, {
+      threshold: 0,
+    });
+  }
+  return fallbackObserver;
+}
+
 function reveal(element: HTMLElement) {
+  // 两个观察器可能在同一帧内同时命中，避免重复播放动画
+  if (element.classList.contains(VISIBLE_CLASS)) return;
   element.classList.remove(PENDING_CLASS);
   element.classList.add(VISIBLE_CLASS);
   element.addEventListener(
@@ -94,9 +114,11 @@ const revealDirective: Directive<HTMLElement, RevealValue> = {
 
     element.classList.add(PENDING_CLASS);
     getObserver().observe(element);
+    getFallbackObserver().observe(element);
   },
   unmounted(element) {
     observer?.unobserve(element);
+    fallbackObserver?.unobserve(element);
   },
   getSSRProps() {
     return {};

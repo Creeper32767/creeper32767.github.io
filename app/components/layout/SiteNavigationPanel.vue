@@ -14,9 +14,12 @@ import {
 } from "@ntkrnl64/fluentui-vue-icons";
 import type { NavigationItem } from "./SiteHeader.vue";
 
-type AnimatedNavigationItem = NavigationItem & {
-  animationIndex: number;
+type PreparedNavigationItem = NavigationItem & {
   isCurrent: boolean;
+};
+
+type AnimatedNavigationItem = PreparedNavigationItem & {
+  animationIndex: number;
 };
 
 const props = defineProps<{
@@ -46,35 +49,51 @@ const PANEL_HIDDEN_SECTIONS = new Set(["footer.toolsAndContent"]);
 const FRIENDS_LABEL = "footer.siteLinks.friends";
 
 const navigation = computed(() => {
-  const groups = new Map<string, AnimatedNavigationItem[]>();
-  const footerItems: AnimatedNavigationItem[] = [];
-  let index = 0;
+  const groups = new Map<string, PreparedNavigationItem[]>();
+  const footerItems: PreparedNavigationItem[] = [];
 
   for (const item of props.items) {
-    // 面板不再展示「工具与内容」与外部社交链接，只保留站点主要路由。
+    // 面板不再展示「工具与内容」与外部社交链接，只保留站点主要路由
     if (item.external) continue;
     if (item.section && PANEL_HIDDEN_SECTIONS.has(item.section)) continue;
 
-    const animatedItem: AnimatedNavigationItem = {
+    const preparedItem: PreparedNavigationItem = {
       ...item,
-      animationIndex: index++,
       isCurrent: isCurrentItem(item),
     };
 
     if (item.label === FRIENDS_LABEL) {
-      footerItems.push(animatedItem);
+      footerItems.push(preparedItem);
       continue;
     }
 
     const section = item.section || "navigation.panelTitle";
     const group = groups.get(section) || [];
-    group.push(animatedItem);
+    group.push(preparedItem);
     groups.set(section, group);
   }
 
+  // 动画序号必须按实际渲染顺序分配：先滚动区内的分组，再底部的固定项
+  let animationIndex = 0;
+  const animatedGroups = Array.from(groups, ([title, items]) => ({
+    title,
+    items: items.map(
+      (item): AnimatedNavigationItem => ({
+        ...item,
+        animationIndex: animationIndex++,
+      }),
+    ),
+  }));
+  const animatedFooterItems = footerItems.map(
+    (item): AnimatedNavigationItem => ({
+      ...item,
+      animationIndex: animationIndex++,
+    }),
+  );
+
   return {
-    groups: Array.from(groups, ([title, items]) => ({ title, items })),
-    footerItems,
+    groups: animatedGroups,
+    footerItems: animatedFooterItems,
   };
 });
 
@@ -141,8 +160,8 @@ function itemDelay(index: number): string {
           class="navigation-item rounded-xl p-0" :class="{ 'navigation-item-current': item.isCurrent }"
           :style="{ '--item-delay': itemDelay(item.animationIndex) }">
           <NuxtLink class="flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-3 text-sm font-medium text-muted focus-visible:border-paw-pink focus-visible:ring-2 focus-visible:ring-paw-pink/20 focus-visible:outline-none
-            hover:bg-muted/20 hover:text-primary-ink" :to="item.to"
-            :aria-current="item.isCurrent ? 'page' : undefined" @click="emit('close')">
+            hover:bg-muted/20 hover:text-primary-ink" :to="item.to" :aria-current="item.isCurrent ? 'page' : undefined"
+            @click="emit('close')">
             <ItemMedia variant="icon" class="navigation-item-icon text-primary-ink">
               <component :is="resolveIcon(item.icon)" aria-hidden="true" />
             </ItemMedia>
