@@ -45,6 +45,32 @@ function requireString(value, field, filePath) {
   return value;
 }
 
+function hasControlCharacters(value) {
+  return Array.from(value).some((character) => {
+    const codePoint = character.codePointAt(0) ?? 0;
+    return codePoint < 0x20 || codePoint === 0x7f;
+  });
+}
+
+/**
+ * 集合名与作品 ID 会被编码进 URL，再由重定向生成器解码成文件系统路径。
+ * 这里拒绝路径分隔符、父目录片段与控制字符，避免构建期路径穿越。
+ */
+function validatePathSegment(value, field, filePath) {
+  if (
+    value === "." ||
+    value === ".." ||
+    value.includes("/") ||
+    value.includes("\\") ||
+    hasControlCharacters(value)
+  ) {
+    throw new Error(
+      `Invalid "${field}" "${value}" in ${relative(rootDirectory, filePath)}`,
+    );
+  }
+  return value;
+}
+
 function normalizeDate(value, filePath) {
   if (value === undefined) return undefined;
   if (value instanceof Date && !Number.isNaN(value.valueOf())) {
@@ -157,14 +183,22 @@ const collections = [];
 let total = 0;
 
 for (const entry of collectionDirectories) {
-  const collection = entry.name;
+  const collection = validatePathSegment(
+    entry.name,
+    "collection",
+    resolve(contentDirectory, entry.name),
+  );
   const metadataPath = resolve(metadataDirectory, `${collection}.json`);
   const previousOrder = getPreviousOrder(metadataPath);
   const items = collectMarkdownFiles(resolve(contentDirectory, collection))
     .map((filePath) => {
       const source = readFileSync(filePath, "utf8");
       const { frontmatter, body } = readFrontmatter(source, filePath);
-      const id = requireString(frontmatter.id, "id", filePath);
+      const id = validatePathSegment(
+        requireString(frontmatter.id, "id", filePath),
+        "id",
+        filePath,
+      );
       const itemCollection = requireString(
         frontmatter.collection,
         "collection",

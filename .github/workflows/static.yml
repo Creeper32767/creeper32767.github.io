@@ -47,6 +47,14 @@ jobs:
         env:
           SITE_URL: https://creeper32767.github.io
           DEPLOY_TARGET: github
+      # pnpm generate 会执行 nuxt generate（同时生成 .nuxt），
+      # 因此 lint / type-check 放在构建之后，避免缺少 Nuxt 生成的类型配置。
+      - name: Verify font artifacts
+        run: pnpm fonts:check
+      - name: Lint
+        run: pnpm lint
+      - name: Type check
+        run: pnpm type-check
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

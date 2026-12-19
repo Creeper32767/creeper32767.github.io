@@ -110,7 +110,7 @@ Site-wide toast notifications are configured in [`public/message.json`](./public
 | `title` | Yes | Toast title. Keep it short. |
 | `description` | No | Supporting text. One or two sentences at most. |
 | `variant` | No | `info` (default), `success`, `warning`, or `error`. |
-| `duration` | No | Display time in milliseconds. Defaults to `8000`. |
+| `duration` | No | Display time in milliseconds. Defaults to `5000`. |
 | `startsAt` | No | ISO 8601 start time. The message is hidden before this time. |
 | `endsAt` | No | ISO 8601 end time. The message is hidden after this time. |
 

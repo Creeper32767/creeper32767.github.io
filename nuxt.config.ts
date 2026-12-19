@@ -100,7 +100,11 @@ export default defineNuxtConfig({
     preset: process.env.NETLIFY ? "netlify-static" : undefined,
     prerender: {
       crawlLinks: true,
-      failOnError: false,
+      // 本地开发允许部分路由失败；CI/部署环境必须让预渲染错误直接中断构建，
+      // 避免静态站点缺失页面却仍然部署成功。
+      failOnError: Boolean(
+        process.env.CI || process.env.NETLIFY || process.env.CF_PAGES,
+      ),
       // /.netlify/images 是 Netlify Image CDN 的运行时端点，构建期不存在，不能被爬虫预渲染
       ignore: ["/.netlify/"],
       routes: [...portfolioRoutes, ...localizedPortfolioRoutes],

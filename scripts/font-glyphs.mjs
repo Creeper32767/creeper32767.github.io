@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, resolve, sep } from "node:path";
 
-// 只扫描真正会渲染到页面里的文本来源，避免脚本/依赖自身字符混入字体子集。
+// 只扫描真正会渲染到页面里的文本来源，避免脚本/依赖自身字符混入字体子集
 const TEXT_DIRECTORIES = ["app", "content", "i18n", "meta"];
 const TEXT_EXTENSIONS = new Set([
   ".css",
@@ -46,7 +46,7 @@ function* walk(directory) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name);
     if (entry.isDirectory()) {
-      // 字体产物与源文件不是内容来源，跳过以免字体子集自我放大。
+      // 字体产物与源文件不是内容来源，跳过以免字体子集自我放大
       if (
         entry.name === "fonts" &&
         (path.includes(`${sep}public${sep}`) || path.includes(`${sep}assets${sep}`))
@@ -82,8 +82,8 @@ function isControl(codePoint) {
 }
 
 /**
- * 收集站点源码与内容中实际出现的字符。
- * Markdown 博客、i18n 文案与 Vue 模板都会被纳入，新增内容无需手写 glyphs。
+ * 收集站点源码与内容中实际出现的字符
+ * Markdown 博客、i18n 文案与 Vue 模板都会被纳入，新增内容无需手写 glyphs
  */
 export function collectContentCharacters(root = process.cwd()) {
   const characters = new Set();
@@ -115,8 +115,7 @@ export function collectContentCharacters(root = process.cwd()) {
 }
 
 /**
- * GB2312 一级/二级汉字（6763 字）。
- * 作为标题字体的常用字安全网，避免新增博客标题时缺字回退到思源黑体。
+ * GB2312 一级/二级汉字（6763 字）作为常用字，避免新增博客标题时缺字回退到思源黑体
  */
 export function collectGb2312Characters() {
   const decoder = new TextDecoder("gb2312");
@@ -200,8 +199,8 @@ export function collectMonoGlyphs(root = process.cwd()) {
 }
 
 /**
- * UI 字体（Google Sans Flex）：
- * 拉丁字母、数字、符号与站点现有 UI 文案；中文交给 Noto Sans SC 的 unicode-range 切片。
+ * UI 字体（Google Sans Flex）：拉丁字母、数字、符号与站点现有 UI 文案；
+ * 中文交给 Noto Sans SC 的 unicode-range 切片
  */
 export function collectUiGlyphs(root = process.cwd()) {
   const contentNonCjk = Array.from(collectContentCharacters(root)).filter((character) => {
@@ -230,7 +229,7 @@ export function collectUiGlyphs(root = process.cwd()) {
 }
 
 /**
- * 供 `nuxt.config.ts` 与字体生成脚本共享的唯一 glyph 来源。
+ * 供 `nuxt.config.ts` 与字体生成脚本共享的唯一 glyph 来源
  */
 export function collectFontGlyphs(root = process.cwd()) {
   const display = collectDisplayGlyphs(root);

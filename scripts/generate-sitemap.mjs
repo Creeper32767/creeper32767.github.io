@@ -3,6 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { resolveSiteUrl } from "./site-url.mjs";
+import { discoverStaticRoutes } from "./site-routes.mjs";
 
 const rootDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const metadataDirectory = resolve(rootDirectory, "meta");
@@ -10,20 +11,6 @@ const publicDirectory = resolve(rootDirectory, "public");
 const baseUrl = resolveSiteUrl();
 const defaultLocale = "zh-CN";
 const locales = ["zh-CN", "en", "ja", "zh-TW"];
-
-const staticRoutes = [
-  "/",
-  "/deeper-intro",
-  "/fursona",
-  "/projects",
-  "/projects/editor",
-  "/projects/reader-card",
-  "/projects/capture-screen",
-  "/projects/color-convertor",
-  "/software-picks",
-  "/friends",
-  "/portfolio",
-];
 
 function readJson(filePath) {
   return JSON.parse(readFileSync(filePath, "utf8"));
@@ -52,7 +39,8 @@ function isNoPrefixRoute(route) {
 }
 
 function collectRoutes() {
-  const routes = new Set(staticRoutes);
+  // 静态页面直接从 app/pages 自动发现，新增页面无需再手动同步本脚本。
+  const routes = new Set(discoverStaticRoutes(rootDirectory));
   const indexPath = resolve(metadataDirectory, "index.json");
   if (!existsSync(indexPath)) {
     return [...routes];

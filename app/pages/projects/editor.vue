@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { DocumentArrowUp20Regular, DocumentSave20Regular, Delete20Regular } from "@ntkrnl64/fluentui-vue-icons";
+import type { ComponentPublicInstance } from "vue";
 import type { ViewUpdate } from "@codemirror/view";
 import type { EditorState, Extension } from "@codemirror/state";
 
@@ -23,14 +24,23 @@ const languages: LanguageOption[] = [
   { value: "markdown", label: "Markdown", extensions: [".md"] },
 ];
 
+// 文件选择器提示：真正的类型校验仍在 handleFileUpload 中完成。
+const acceptedExtensions = languages
+  .flatMap((item) => item.extensions)
+  .join(",");
+
 const code = ref("");
 const fileName = ref("myfile");
 const language = ref("text/plain");
 const status = ref("就绪 - 开始编写代码");
 const showHelp = ref(false);
 const showClearConfirm = ref(false);
-const fileInput = ref<HTMLInputElement>();
+const fileInput = ref<HTMLInputElement | ComponentPublicInstance>();
 const cursorPosition = ref({ line: 1, column: 1 });
+
+// 跟踪当前读取任务：新上传/卸载时取消旧读取，避免回调写入已卸载的组件。
+let activeReader: FileReader | null = null;
+let isUnmounted = false;
 const currentLanguage = computed(
   () => languages.find((item) => item.value === language.value)?.label ?? "Plain Text",
 );
@@ -182,7 +192,16 @@ function updateStatus(message: string) {
   status.value = message;
 }
 
+/** 表单控件内的快捷键不拦截，避免影响输入框/下拉框的原生编辑行为。 */
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.closest(".cm-editor")) return false;
+  if (target.isContentEditable) return true;
+  return ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
+}
+
 function handleKeydown(event: KeyboardEvent) {
+  if (isEditableTarget(event.target)) return;
   const modifier = event.ctrlKey || event.metaKey;
   if (modifier && event.key.toLowerCase() === "s") {
     event.preventDefault();
@@ -193,25 +212,57 @@ function handleKeydown(event: KeyboardEvent) {
   }
 }
 
+const INVALID_FILENAME_CHARACTERS = /[<>:"/\\|?*]/g;
+
+/** 清理下载文件名：移除路径分隔符、控制字符并限制长度。 */
+function sanitizeFilename(value: string): string {
+  const cleaned = Array.from(value)
+    .filter((character) => {
+      const codePoint = character.codePointAt(0) ?? 0;
+      return codePoint >= 0x20 && codePoint !== 0x7f;
+    })
+    .join("")
+    .replace(INVALID_FILENAME_CHARACTERS, "_")
+    .trim();
+  const truncated = Array.from(cleaned).slice(0, 180).join("");
+  if (!truncated || truncated === "." || truncated === "..") return "file";
+  return truncated;
+}
+
 function saveFile() {
   if (!code.value.trim()) {
     updateStatus("提示：编辑器内容为空");
     return;
   }
-  const name = fileName.value.trim() || "file";
+  const name = sanitizeFilename(fileName.value);
   fileName.value = name;
   const blob = new Blob([code.value], { type: "text/plain;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
   link.download = name;
+  document.body.appendChild(link);
   link.click();
-  URL.revokeObjectURL(url);
+  link.remove();
+  // 立即 revoke 可能让部分浏览器来不及开始下载，延迟释放 Blob URL。
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   updateStatus(`文件已下载: ${name}`);
 }
 
 function openFilePicker() {
-  fileInput.value?.click();
+  const input = fileInput.value;
+  if (!input) return;
+  // 兼容原生 <input> 与组件形式：组件 ref 指向实例，需要取 $el 才能触发 click。
+  const element = input instanceof HTMLInputElement ? input : input.$el;
+  if (element instanceof HTMLInputElement) {
+    element.click();
+  }
+}
+
+function cancelActiveRead() {
+  if (!activeReader) return;
+  activeReader.abort();
+  activeReader = null;
 }
 
 function handleFileUpload(event: Event) {
@@ -223,16 +274,40 @@ function handleFileUpload(event: Event) {
     updateStatus("错误：文件过大（最大支持 10MB）");
     return;
   }
+
+  const extension = `.${file.name.split(".").pop()?.toLowerCase() ?? ""}`;
+  const detected = languages.find((item) => item.extensions.includes(extension));
+  if (!detected) {
+    updateStatus(`错误：不支持的文件类型 ${extension}`);
+    return;
+  }
+
+  cancelActiveRead();
   const reader = new FileReader();
+  activeReader = reader;
+
   reader.onload = () => {
-    code.value = typeof reader.result === "string" ? reader.result : "";
+    if (activeReader !== reader || isUnmounted) return;
+    activeReader = null;
+    const text = typeof reader.result === "string" ? reader.result : "";
+    // readAsText 对二进制文件会保留 NUL 字节，借此拒绝改扩展名伪装的二进制文件。
+    if (text.includes("\u0000")) {
+      updateStatus("错误：不支持二进制文件");
+      return;
+    }
+    code.value = text;
     fileName.value = file.name;
-    const extension = `.${file.name.split(".").pop()?.toLowerCase() ?? ""}`;
-    const detected = languages.find((item) => item.extensions.includes(extension));
-    language.value = detected?.value ?? "text/plain";
+    language.value = detected.value;
     updateStatus(`已加载文件: ${file.name}`);
   };
-  reader.onerror = () => updateStatus("错误：无法读取文件");
+  reader.onerror = () => {
+    if (activeReader !== reader || isUnmounted) return;
+    activeReader = null;
+    updateStatus("错误：无法读取文件");
+  };
+  reader.onabort = () => {
+    if (activeReader === reader) activeReader = null;
+  };
   reader.readAsText(file);
 }
 
@@ -264,6 +339,8 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  isUnmounted = true;
+  cancelActiveRead();
   window.removeEventListener("keydown", handleKeydown);
 });
 </script>
@@ -287,7 +364,7 @@ onUnmounted(() => {
             <Button @click="saveFile">
               <DocumentSave20Regular /> 下载
             </Button>
-            <input ref="fileInput" class="hidden" type="file" @change="handleFileUpload">
+            <Input ref="fileInput" class="hidden" type="file" :accept="acceptedExtensions" @change="handleFileUpload" />
           </div>
           <Button class="flex ml-auto" @click="requestClear">
             <Delete20Regular /> 清空
@@ -348,7 +425,7 @@ onUnmounted(() => {
         <DialogHeader>
           <DialogTitle class="text-lg font-semibold">使用说明</DialogTitle>
           <DialogDescription class="mt-1">
-            欢迎使用 Fluent 代码编辑器！你可以在线编写代码，并随时下载到本地继续编辑。
+            欢迎使用代码编辑器！你可以在线编写代码，并随时下载到本地继续编辑。
           </DialogDescription>
         </DialogHeader>
 

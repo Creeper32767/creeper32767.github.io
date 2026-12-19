@@ -158,7 +158,50 @@ async function isUpToDate(state) {
   }
 }
 
+/**
+ * `--check` 模式：只验证字体产物（以及可用的源文件）完整，不写入任何文件。
+ * CI 用它防止缺失字体源/产物时构建仍然“成功”。
+ */
+async function checkFonts() {
+  const missing = [];
+
+  for (const spec of fontSpecs) {
+    const outputPath = resolve(outputDirectory, spec.output);
+    if (!existsSync(outputPath)) {
+      missing.push(`缺少字体产物 ${spec.output}`);
+      continue;
+    }
+    const stats = await stat(outputPath);
+    if (stats.size === 0) {
+      missing.push(`字体产物为空 ${spec.output}`);
+    }
+  }
+
+  if (existsSync(sourceDirectory)) {
+    for (const spec of fontSpecs) {
+      if (!existsSync(resolve(sourceDirectory, spec.source))) {
+        missing.push(`缺少字体源文件 ${spec.source}`);
+      }
+    }
+  }
+
+  if (missing.length) {
+    for (const message of missing) {
+      console.error(`[fonts] ${message}`);
+    }
+    process.exitCode = 1;
+    return;
+  }
+
+  console.log(`[fonts] 已检查 ${fontSpecs.length} 个字体产物。`);
+}
+
 async function main() {
+  if (process.argv.includes("--check")) {
+    await checkFonts();
+    return;
+  }
+
   const ifStale = process.argv.includes("--if-stale");
 
   if (!existsSync(sourceDirectory)) {

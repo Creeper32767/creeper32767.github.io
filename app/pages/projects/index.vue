@@ -44,7 +44,7 @@ const sections: ProjectSection[] = [
     subtitle: "Frontend tools",
     items: [
       {
-        name: "Fluent Code Editor",
+        name: "在线代码编辑器",
         description: "一个轻量级、支持语法高亮和主题切换的在线代码编辑器。",
         href: "/projects/editor",
         action: "打开编辑器",

@@ -42,7 +42,7 @@
       "description": "色の形式を変換し、見やすいカラーパレットを作成します。"
     },
     "editor": {
-      "title": "Fluent Code Editor - Aurelian",
+      "title": "コードエディター - Aurelian",
       "description": "言語、ファイル入出力、テーマに対応したオンラインコードエディター。"
     },
     "readerCard": {
@@ -93,7 +93,7 @@
     },
     "editor": {
       "eyebrow": "コーディングツール",
-      "title": "Fluent Code Editor",
+      "title": "コードエディター",
       "description": "軽量で集中できるオンラインコードエディター。"
     },
     "readerCard": {

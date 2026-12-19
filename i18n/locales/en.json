@@ -42,7 +42,7 @@
       "description": "Convert color formats and build accessible color palettes."
     },
     "editor": {
-      "title": "Fluent Code Editor - Aurelian",
+      "title": "Code Editor - Aurelian",
       "description": "An online code editor with language support, file I/O, and themes."
     },
     "readerCard": {
@@ -93,7 +93,7 @@
     },
     "editor": {
       "eyebrow": "Coding toolkit",
-      "title": "Fluent Code Editor",
+      "title": "Code Editor",
       "description": "A lightweight, focused online code editor."
     },
     "readerCard": {

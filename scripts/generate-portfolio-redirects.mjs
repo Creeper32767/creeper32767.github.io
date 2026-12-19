@@ -5,7 +5,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { resolveCanonicalSiteUrl } from "./site-url.mjs";
@@ -13,6 +13,7 @@ import { resolveCanonicalSiteUrl } from "./site-url.mjs";
 const rootDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const metadataDirectory = resolve(rootDirectory, "meta");
 const outputDirectory = resolve(rootDirectory, ".output/public");
+const outputRoot = resolve(outputDirectory);
 const baseUrl = resolveCanonicalSiteUrl();
 // 默认语言 zh-CN 不带前缀，因此只有这三个语言存在旧版前缀地址
 const legacyLocales = ["en", "ja", "zh-TW"];
@@ -61,6 +62,50 @@ function decodeRoute(route) {
     .join("/");
 }
 
+function hasControlCharacters(value) {
+  return Array.from(value).some((character) => {
+    const codePoint = character.codePointAt(0) ?? 0;
+    return codePoint < 0x20 || codePoint === 0x7f;
+  });
+}
+
+/** 判断 candidate 是否位于 root 内（含 root 本身）。 */
+function isInside(root, candidate) {
+  const relativePath = relative(root, candidate);
+  return (
+    relativePath === "" ||
+    (relativePath !== ".." &&
+      !relativePath.startsWith(`..${sep}`) &&
+      !isAbsolute(relativePath))
+  );
+}
+
+function resolveInside(root, ...segments) {
+  const candidate = resolve(root, ...segments);
+  if (!isInside(root, candidate)) {
+    throw new Error(`[redirects] 路径越界: ${candidate}`);
+  }
+  return candidate;
+}
+
+/**
+ * 解码后的路由不能包含父目录片段、Windows 分隔符或控制字符，
+ * 否则会从 .output/public 逃逸到其他目录。
+ */
+function assertSafeRoute(route) {
+  const segments = decodeRoute(route).split("/").filter(Boolean);
+  const unsafe = segments.some(
+    (segment) =>
+      segment === "." ||
+      segment === ".." ||
+      segment.includes("\\") ||
+      hasControlCharacters(segment),
+  );
+  if (unsafe) {
+    throw new Error(`[redirects] 不安全的路由: ${route}`);
+  }
+}
+
 function collectRoutes() {
   const routes = new Set();
   const indexPath = resolve(metadataDirectory, "index.json");
@@ -76,8 +121,8 @@ function collectRoutes() {
     routes.add(collectionRoute);
 
     const metaPath = collection.metaPath
-      ? resolve(rootDirectory, collection.metaPath)
-      : resolve(metadataDirectory, `${collection.key}.json`);
+      ? resolveInside(rootDirectory, collection.metaPath)
+      : resolveInside(metadataDirectory, `${collection.key}.json`);
     if (!existsSync(metaPath)) continue;
 
     const meta = readJson(metaPath);
@@ -88,6 +133,10 @@ function collectRoutes() {
         routes.add(`${collectionRoute}/${encodeURIComponent(item.id)}`);
       }
     }
+  }
+
+  for (const route of routes) {
+    assertSafeRoute(route);
   }
 
   return [...routes];
@@ -134,9 +183,10 @@ const routes = collectRoutes();
 let count = 0;
 
 for (const route of routes) {
+  assertSafeRoute(route);
   const routePath = decodeRoute(route).replace(/^\//, "");
   for (const locale of legacyLocales) {
-    const filePath = resolve(outputDirectory, locale, routePath, "index.html");
+    const filePath = resolveInside(outputRoot, locale, routePath, "index.html");
     // 不覆盖真实页面（例如仍然保留语言前缀的索引页）
     if (existsSync(filePath)) continue;
 

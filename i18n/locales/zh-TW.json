@@ -42,7 +42,7 @@
       "description": "轉換顏色格式并創建易讀的調色板。"
     },
     "editor": {
-      "title": "Fluent Code Editor - Aurelian",
+      "title": "代碼編輯器 - Aurelian",
       "description": "支持多種語言、文件讀寫與主題切換的在线代碼编輯器。"
     },
     "readerCard": {
@@ -93,7 +93,7 @@
     },
     "editor": {
       "eyebrow": "代碼工具",
-      "title": "Fluent Code Editor",
+      "title": "代碼編輯器",
       "description": "輕量、專注的在线代碼编輯器。"
     },
     "readerCard": {

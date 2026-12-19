@@ -19,6 +19,7 @@ interface SiteMessagePayload {
 const STORAGE_KEY = "site-messages:seen";
 const TOASTER_SELECTOR = "[data-sonner-toaster]";
 const TOASTER_TIMEOUT = 5000;
+const DEFAULT_MESSAGE_DURATION = 5000;
 const SEEN_LIMIT = 100;
 
 function readSeenMessages(): Set<string> {
@@ -123,7 +124,7 @@ export default defineNuxtPlugin(() => {
     // 这样每条消息轮到自己成为最上层时，仍有完整的 duration 可读
     let totalDuration = 0;
     const stackedMessages = pending.map((message) => {
-      totalDuration += message.duration ?? 8000;
+      totalDuration += message.duration ?? DEFAULT_MESSAGE_DURATION;
       return { message, duration: totalDuration };
     });
 

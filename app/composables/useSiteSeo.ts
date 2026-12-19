@@ -50,12 +50,18 @@ export function useSiteSeo(options: SiteSeoOptions = {}) {
   );
 
   const type = computed(() => toValue(options.type) ?? "website");
-  const image = computed(() => toValue(options.image));
   const siteName = computed(() => t("seo.siteName"));
   const siteOrigin = computed(() => baseUrl.value || requestUrl.origin);
+  // Canonical 只使用路径：route.fullPath 会带上查询参数与 hash，
+  // 导致同一页面的不同状态生成不同的 canonical / og:url
   const canonical = computed(() =>
-    new URL(route.fullPath, siteOrigin.value).toString(),
+    new URL(route.path, siteOrigin.value).toString(),
   );
+  // og:image 必须是绝对 URL；相对路径按站点 origin 补全
+  const image = computed(() => {
+    const value = toValue(options.image);
+    return value ? new URL(value, siteOrigin.value).toString() : undefined;
+  });
   // i18n: false 的 no_prefix 路由无法被 useLocaleHead 解析出 canonical
   const isUnlocalizedRoute = computed(() => route.meta.i18n === false);
 
