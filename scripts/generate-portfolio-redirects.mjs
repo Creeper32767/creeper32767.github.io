@@ -12,7 +12,9 @@ import { resolveCanonicalSiteUrl } from "./site-url.mjs";
 
 const rootDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const metadataDirectory = resolve(rootDirectory, "meta");
-const outputDirectory = resolve(rootDirectory, ".output/public");
+const outputDirectory = existsSync(resolve(rootDirectory, "dist"))
+  ? resolve(rootDirectory, "dist")
+  : resolve(rootDirectory, ".output/public");
 const outputRoot = resolve(outputDirectory);
 const baseUrl = resolveCanonicalSiteUrl();
 // 默认语言 zh-CN 不带前缀，因此只有这三个语言存在旧版前缀地址
@@ -174,7 +176,7 @@ function buildRedirects(routes, target) {
 
 if (!existsSync(outputDirectory)) {
   console.error(
-    "[redirects] .output/public 不存在，请先运行 nuxt generate 生成静态站点。",
+    `[redirects] 输出目录 (${relative(rootDirectory, outputDirectory)}) 不存在，请先运行 nuxt generate 生成静态站点。`,
   );
   process.exit(1);
 }
