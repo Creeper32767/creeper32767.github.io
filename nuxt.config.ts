@@ -94,9 +94,15 @@ export default defineNuxtConfig({
     },
   },
   nitro: {
+    // compatibilityDate 早于 2024-05-07 时，Nitro 在 Netlify 上会选中 legacy 预设，
+    // 它在 `nuxt generate` 时会向不存在的 .netlify/functions-internal/server 写入 server.json 导致构建失败。
+    // 全静态部署显式使用 netlify-static；其他环境（如 GitHub Pages）保持自动检测。
+    preset: process.env.NETLIFY ? "netlify-static" : undefined,
     prerender: {
       crawlLinks: true,
       failOnError: false,
+      // /.netlify/images 是 Netlify Image CDN 的运行时端点，构建期不存在，不能被爬虫预渲染
+      ignore: ["/.netlify/"],
       routes: [...portfolioRoutes, ...localizedPortfolioRoutes],
     },
     serverAssets: [
