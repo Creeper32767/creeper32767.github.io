@@ -6,7 +6,9 @@ import { discoverStaticRoutes } from "./site-routes.mjs";
 
 const rootDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const metadataDirectory = resolve(rootDirectory, "meta");
-const outputDirectory = resolve(rootDirectory, ".output/public");
+const outputDirectory = existsSync(resolve(rootDirectory, "dist"))
+  ? resolve(rootDirectory, "dist")
+  : resolve(rootDirectory, ".output/public");
 const defaultLocale = "zh-CN";
 const locales = ["zh-CN", "en", "ja", "zh-TW"];
 
@@ -71,7 +73,7 @@ function collectPortfolioRoutes() {
 
 if (!existsSync(outputDirectory)) {
   console.error(
-    "[verify] .output/public 不存在，请先运行 nuxt generate 生成静态站点。",
+    `[verify] 输出目录 (${relative(rootDirectory, outputDirectory)}) 不存在，请先运行 nuxt generate 生成静态站点。`,
   );
   process.exit(1);
 }
