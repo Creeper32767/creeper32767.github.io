@@ -1,7 +1,7 @@
 {
   "collection": "development",
   "count": 1,
-  "generatedAt": "2026-12-19T21:06:01.307Z",
+  "generatedAt": "2026-12-20T10:58:36.402Z",
   "items": [
     {
       "id": "小猫与麦田-个人网站设计手记",
@@ -16,7 +16,7 @@
       "path": "content/development/小猫与麦田-个人网站设计手记.md",
       "url": "/portfolio/development/%E5%B0%8F%E7%8C%AB%E4%B8%8E%E9%BA%A6%E7%94%B0-%E4%B8%AA%E4%BA%BA%E7%BD%91%E7%AB%99%E8%AE%BE%E8%AE%A1%E6%89%8B%E8%AE%B0",
       "excerpt": "搭建一个个人网站，其实很像布置自己的书桌或画室。这一次，围绕 Wheatland…",
-      "wordCount": 1968
+      "wordCount": 1970
     }
   ]
 }

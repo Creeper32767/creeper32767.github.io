@@ -227,8 +227,16 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    /* 固定 Header 高度：桌面 6rem，移动端 9rem */
+    scroll-padding-top: 6rem;
     background-color: var(--app-background);
     color: var(--app-foreground);
+  }
+
+  @media (width < 640px) {
+    html {
+      scroll-padding-top: 9rem;
+    }
   }
 
   body {
@@ -239,7 +247,7 @@
         transparent 28rem);
     color: var(--app-foreground);
     font-family: var(--font-sans);
-    /* 现代浏览器自动处理中英混排空隙；旧浏览器仍依赖模板中的显式空格。 */
+    /* 现代浏览器自动处理中英混排空隙；旧浏览器仍依赖模板中的显式空格 */
     text-autospace: normal;
   }
 
@@ -277,6 +285,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
 
     html.theme-transition,
     html.theme-transition * {
