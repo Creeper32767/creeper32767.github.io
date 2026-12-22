@@ -48,6 +48,10 @@
     "readerCard": {
       "title": "读者卡片生成器 - Aurelian",
       "description": "创建精美阅读卡片，记录阅读精华并导出高清图片。"
+    },
+    "guestbook": {
+      "title": "留言板 - Aurelian",
+      "description": "给 Aurelian 留下一条留言，分享你的想法与问候。"
     }
   },
   "pageHeaders": {
@@ -100,6 +104,11 @@
       "eyebrow": "阅读工具",
       "title": "读者卡片生成器",
       "description": "记录一段文字，也记录它在你心里留下的回声。"
+    },
+    "guestbook": {
+      "eyebrow": "温暖的留言",
+      "title": "留言板",
+      "description": "把想说的话留在这里，等风带来下一次相遇。"
     }
   },
   "navigation": {
@@ -157,7 +166,73 @@
   "friends": {
     "quote": "在浩瀚的网络原野上，每一位朋友都是一盏温暖的小灯，照亮彼此回家的路。",
     "visit": "前往拜访",
-    "empty": "还没有友链，先去认识一位新朋友吧。"
+    "empty": "还没有友链，先去认识一位新朋友吧。",
+    "apply": {
+      "eyebrow": "友链交换",
+      "title": "想和猫猫交换友链吗？",
+      "description": "如果你也经营着一个温暖的小站，欢迎先准备好下面的信息，再填写申请。提交后会打开你的邮件客户端，把申请内容发送给猫猫。",
+      "requirementsTitle": "申请前请确认",
+      "requirementContent": "不存在政治敏感问题及违法内容",
+      "requirementNoAds": "没有过多的广告、无恶意软件与脚本",
+      "requirementSource": "转载文章须注明出处",
+      "requirementAccessible": "网站能够正常访问，并具有相对稳定的访问地址",
+      "requirementReciprocal": "希望双方互相添加友情链接",
+      "requirementStable": "网站长期无法访问、停止维护或内容性质发生明显变化时，请告知我进行更新",
+      "siteInfoTitle": "本站友链信息",
+      "siteInfoDescription": "可以直接复制下面的信息，添加到你的友链页面。",
+      "siteName": "站点名称",
+      "siteNameValue": "渡昕 Aurelian",
+      "siteUrl": "站点地址",
+      "siteDescription": "站点描述",
+      "siteDescriptionValue": "一个乐观的悲观主义者，励志做一只好猫。",
+      "siteAvatar": "头像地址",
+      "siteEmail": "联系邮箱",
+      "copy": "复制",
+      "copied": "已复制",
+      "copyFailed": "复制失败",
+      "formTitle": "填写友链申请",
+      "formDescription": "当前站点为静态部署，申请会通过邮件发送。请确认信息无误后再提交。",
+      "fields": {
+        "name": "你的站点名称",
+        "namePlaceholder": "例如：猫猫的小窝",
+        "url": "你的站点地址",
+        "urlPlaceholder": "https://example.com",
+        "avatar": "头像地址",
+        "avatarPlaceholder": "https://example.com/avatar.png",
+        "description": "站点描述",
+        "descriptionPlaceholder": "用一两句话介绍你的站点…",
+        "email": "你的联系邮箱",
+        "emailPlaceholder": "you{'@'}example.com",
+        "message": "想对猫猫说的话",
+        "messagePlaceholder": "打个招呼，或者介绍一下你的站点吧。"
+      },
+      "mailFields": {
+        "name": "站点名称",
+        "url": "站点地址",
+        "avatar": "头像地址",
+        "description": "站点描述",
+        "email": "联系邮箱",
+        "message": "留言"
+      },
+      "submit": "通过邮件发送申请",
+      "copyApplication": "复制申请内容",
+      "success": "邮件客户端已打开，请检查内容并发送。",
+      "copySuccess": "申请内容已复制，可以粘贴到邮件中发送。",
+      "copyFailure": "复制失败，请手动选择申请内容。",
+      "fallbackDescription": "如果邮件客户端没有自动打开，可以复制申请内容并发送到 {email}。",
+      "mailSubjectLabel": "主题",
+      "mailSubject": "[友链交换申请] {name}",
+      "mailIntro": "您好！我想申请交换友情链接，以下是我的站点信息：",
+      "mailFooter": "感谢您阅读，期待您的回复！",
+      "errors": {
+        "name": "请填写你的站点名称。",
+        "url": "请填写以 http:// 或 https:// 开头的完整站点地址。",
+        "avatar": "头像地址需要以 http:// 或 https:// 开头。",
+        "description": "请用一两句话介绍你的站点。",
+        "email": "请填写有效的邮箱地址。",
+        "form": "请先修正表单中的问题。"
+      }
+    }
   },
   "portfolio": {
     "eyebrow": "作品集",
@@ -302,7 +377,8 @@
       "friends": "友链",
       "portfolio": "作品集",
       "deeperIntro": "深入介绍",
-      "fursona": "兽设"
+      "fursona": "兽设",
+      "guestbook": "留言板"
     },
     "contentLinks": {
       "editor": "代码编辑器",
@@ -394,5 +470,12 @@
     "dark": "深色主题",
     "system": "跟随系统",
     "switchTo": "切换到{mode}"
+  },
+  "guestbook": {
+    "title": "留言板正在搭建中",
+    "description": "留言需要后端服务来保存和展示。在配置完成之前，这里暂时无法接收新的留言。",
+    "note": "想先聊聊天的话，可以给猫猫发邮件，或者去友链页提交友链申请。",
+    "emailAction": "发送邮件",
+    "friendsAction": "前往友链"
   }
 }

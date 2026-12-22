@@ -27,6 +27,7 @@ const siteLinks = computed(() => [
   { label: "footer.siteLinks.projects", to: localePath("/projects") },
   { label: "footer.siteLinks.software", to: localePath("/software-picks") },
   { label: "footer.siteLinks.friends", to: localePath("/friends") },
+  { label: "footer.siteLinks.guestbook", to: localePath("/guestbook") },
   { label: "footer.siteLinks.portfolio", to: localePath("/portfolio") },
 ]);
 

@@ -8,6 +8,7 @@ const routeSeoKeys: Record<string, string> = {
   "/projects": "projects",
   "/software-picks": "software",
   "/friends": "friends",
+  "/guestbook": "guestbook",
   "/projects/capture-screen": "captureScreen",
   "/projects/color-convertor": "colorConverter",
   "/projects/editor": "editor",

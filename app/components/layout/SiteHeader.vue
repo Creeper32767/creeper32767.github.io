@@ -29,6 +29,7 @@ const props = withDefaults(
       { label: "footer.siteLinks.projects", to: "/projects", icon: "apps", section: "footer.sitemap" },
       { label: "footer.siteLinks.software", to: "/software-picks", icon: "apps", section: "footer.sitemap" },
       { label: "footer.siteLinks.friends", to: "/friends", icon: "people", section: "footer.sitemap" },
+      { label: "footer.siteLinks.guestbook", to: "/guestbook", icon: "chat", section: "footer.sitemap" },
       { label: "footer.siteLinks.portfolio", to: "/portfolio", icon: "book", section: "footer.sitemap" },
       { label: "footer.contentLinks.editor", to: "/projects/editor", icon: "code", section: "footer.toolsAndContent" },
       { label: "footer.contentLinks.readerCard", to: "/projects/reader-card", icon: "book", section: "footer.toolsAndContent" },

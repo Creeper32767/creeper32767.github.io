@@ -48,6 +48,10 @@
     "readerCard": {
       "title": "読書カード生成器 - Aurelian",
       "description": "美しい読書カードを作成し、高解像度画像として保存します。"
+    },
+    "guestbook": {
+      "title": "ゲストブック - Aurelian",
+      "description": "Aurelian にメッセージを残して、感想やあいさつを共有しましょう。"
     }
   },
   "pageHeaders": {
@@ -100,6 +104,11 @@
       "eyebrow": "読書ツール",
       "title": "読書カード生成器",
       "description": "文章と、心に残る響きを記録します。"
+    },
+    "guestbook": {
+      "eyebrow": "あたたかな言葉",
+      "title": "ゲストブック",
+      "description": "伝えたい言葉をここに残して、風が次の出会いを運んでくるのを待ちましょう。"
     }
   },
   "navigation": {
@@ -157,7 +166,73 @@
   "friends": {
     "quote": "広いネットの野原で、友達はそれぞれ小さな暖かい灯り。お互いの帰り道を照らしています。",
     "visit": "あいさつに行く",
-    "empty": "まだリンクはありません。新しい友達に会いに行きましょう。"
+    "empty": "まだリンクはありません。新しい友達に会いに行きましょう。",
+    "apply": {
+      "eyebrow": "フレンドリンク交換",
+      "title": "フレンドリンクを交換しませんか？",
+      "description": "あなたもあたたかな小さなサイトを運営しているなら、下の情報を用意して申請してください。送信するとメールクライアントが開き、申請内容が入力された状態になります。",
+      "requirementsTitle": "申請前の確認",
+      "requirementContent": "政治的に敏感な問題や違法なコンテンツが含まれていないこと。",
+      "requirementNoAds": "過度な広告、マルウェア、悪意のあるスクリプトがないこと。",
+      "requirementSource": "転載記事には出典を明記していること。",
+      "requirementAccessible": "サイトが正常にアクセスでき、比較的安定した URL を持っていること。",
+      "requirementReciprocal": "双方が互いのフレンドリンクを掲載すること。",
+      "requirementStable": "サイトが長期間アクセスできない、更新が停止する、または内容の性質が大きく変わった場合は、リンクを更新できるようお知らせください。",
+      "siteInfoTitle": "当サイトのフレンドリンク情報",
+      "siteInfoDescription": "下の情報をコピーして、あなたのフレンドリンクページに掲載できます。",
+      "siteName": "サイト名",
+      "siteNameValue": "渡昕 Aurelian",
+      "siteUrl": "サイト URL",
+      "siteDescription": "サイトの説明",
+      "siteDescriptionValue": "楽観的な悲観主義者、良い猫になると決めています。",
+      "siteAvatar": "アバター URL",
+      "siteEmail": "連絡先メール",
+      "copy": "コピー",
+      "copied": "コピーしました",
+      "copyFailed": "コピーに失敗しました",
+      "formTitle": "フレンドリンク申請",
+      "formDescription": "当サイトは静的サイトのため、申請はメールで送信されます。送信前に内容をご確認ください。",
+      "fields": {
+        "name": "サイト名",
+        "namePlaceholder": "例：猫の小さな部屋",
+        "url": "サイト URL",
+        "urlPlaceholder": "https://example.com",
+        "avatar": "アバター URL",
+        "avatarPlaceholder": "https://example.com/avatar.png",
+        "description": "サイトの説明",
+        "descriptionPlaceholder": "サイトを一文か二文で紹介してください…",
+        "email": "連絡先メール",
+        "emailPlaceholder": "you{'@'}example.com",
+        "message": "猫へのメッセージ",
+        "messagePlaceholder": "あいさつや、サイトの紹介をどうぞ。"
+      },
+      "mailFields": {
+        "name": "サイト名",
+        "url": "サイト URL",
+        "avatar": "アバター URL",
+        "description": "サイトの説明",
+        "email": "連絡先メール",
+        "message": "メッセージ"
+      },
+      "submit": "メールで申請を送る",
+      "copyApplication": "申請内容をコピー",
+      "success": "メールクライアントを開きました。内容を確認して送信してください。",
+      "copySuccess": "申請内容をコピーしました。メールに貼り付けて送信できます。",
+      "copyFailure": "コピーに失敗しました。申請内容を手動で選択してください。",
+      "fallbackDescription": "メールクライアントが開かない場合は、申請内容をコピーして {email} までお送りください。",
+      "mailSubjectLabel": "件名",
+      "mailSubject": "【フレンドリンク交換のお願い】{name}",
+      "mailIntro": "こんにちは。フレンドリンクの交換を希望しております。以下にサイト情報を記載いたします。",
+      "mailFooter": "お読みいただきありがとうございます。ご返信をお待ちしております。",
+      "errors": {
+        "name": "サイト名を入力してください。",
+        "url": "http:// または https:// で始まる完全なサイト URL を入力してください。",
+        "avatar": "アバター URL は http:// または https:// で始まる必要があります。",
+        "description": "サイトを一文か二文で紹介してください。",
+        "email": "有効なメールアドレスを入力してください。",
+        "form": "入力内容を確認してください。"
+      }
+    }
   },
   "portfolio": {
     "eyebrow": "ポートフォリオ",
@@ -302,7 +377,8 @@
       "friends": "フレンドリンク",
       "portfolio": "ポートフォリオ",
       "deeperIntro": "さらに詳しく",
-      "fursona": "ファーソナ"
+      "fursona": "ファーソナ",
+      "guestbook": "ゲストブック"
     },
     "contentLinks": {
       "editor": "コードエディター",
@@ -394,5 +470,12 @@
     "dark": "ダークテーマ",
     "system": "システムに従う",
     "switchTo": "{mode}に切り替え"
+  },
+  "guestbook": {
+    "title": "ゲストブックは準備中です",
+    "description": "メッセージの保存と表示にはバックエンドサービスが必要です。設定が完了するまで、新しいメッセージは受け付けられません。",
+    "note": "先にお話ししたい場合は、猫にメールを送るか、フレンドリンクページで申請できます。",
+    "emailAction": "メールを送る",
+    "friendsAction": "フレンドリンクへ"
   }
 }

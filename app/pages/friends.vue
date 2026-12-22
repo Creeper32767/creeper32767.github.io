@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Open16Regular } from "@ntkrnl64/fluentui-vue-icons";
+import FriendLinkApply from "~/components/friends/FriendLinkApply.vue";
 
 const { t } = useI18n();
 
@@ -62,6 +63,8 @@ const friends = computed(() => friendLinks.value ?? []);
           <p v-else class="rounded-2xl border border-dashed border-border bg-background/40 p-10 text-center text-muted">
             {{ t("friends.empty") }}
           </p>
+
+          <FriendLinkApply />
         </section>
       </div>
     </main>

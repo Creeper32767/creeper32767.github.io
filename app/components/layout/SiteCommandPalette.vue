@@ -7,6 +7,7 @@ import {
   ArrowEnter20Regular,
   BookOpen16Filled,
   Code16Filled,
+  Chat16Filled,
   Globe16Filled,
   Home16Filled,
   Navigation16Filled,
@@ -41,6 +42,7 @@ const iconMap: Record<string, Component> = {
   code: Code16Filled,
   globe: Globe16Filled,
   people: People16Filled,
+  chat: Chat16Filled,
 };
 
 function resolveIcon(name?: string): Component {

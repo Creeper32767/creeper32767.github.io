@@ -5,6 +5,7 @@ import {
   AnimalPawPrint16Filled,
   Apps16Filled,
   BookOpen16Filled,
+  Chat16Filled,
   Code16Filled,
   Globe16Filled,
   Home16Filled,
@@ -47,6 +48,7 @@ function isCurrentItem(item: NavigationItem) {
 
 const PANEL_HIDDEN_SECTIONS = new Set(["footer.toolsAndContent"]);
 const FRIENDS_LABEL = "footer.siteLinks.friends";
+const GUESTBOOK_LABEL = "footer.siteLinks.guestbook";
 
 const navigation = computed(() => {
   const groups = new Map<string, PreparedNavigationItem[]>();
@@ -62,7 +64,7 @@ const navigation = computed(() => {
       isCurrent: isCurrentItem(item),
     };
 
-    if (item.label === FRIENDS_LABEL) {
+    if (item.label === FRIENDS_LABEL || item.label === GUESTBOOK_LABEL) {
       footerItems.push(preparedItem);
       continue;
     }
@@ -106,6 +108,7 @@ const iconMap: Record<string, Component> = {
   code: Code16Filled,
   globe: Globe16Filled,
   people: People16Filled,
+  chat: Chat16Filled,
 };
 
 function resolveIcon(name?: string): Component {

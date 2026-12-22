@@ -48,6 +48,10 @@
     "readerCard": {
       "title": "Reader card generator - Aurelian",
       "description": "Create beautiful reading cards and export them as high-resolution images."
+    },
+    "guestbook": {
+      "title": "Guestbook - Aurelian",
+      "description": "Leave a message for Aurelian and share your thoughts or greetings."
     }
   },
   "pageHeaders": {
@@ -100,6 +104,11 @@
       "eyebrow": "Reading toolkit",
       "title": "Reader card generator",
       "description": "Record a passage and the echo it leaves in your heart."
+    },
+    "guestbook": {
+      "eyebrow": "Warm words",
+      "title": "Guestbook",
+      "description": "Leave the words you want to say here, and let the wind bring the next encounter."
     }
   },
   "navigation": {
@@ -157,7 +166,73 @@
   "friends": {
     "quote": "Across the vast fields of the internet, every friend is a small warm lamp lighting the way home for one another.",
     "visit": "Say hello",
-    "empty": "No friends yet, go make a new one first."
+    "empty": "No friends yet, go make a new one first.",
+    "apply": {
+      "eyebrow": "Link exchange",
+      "title": "Want to exchange friend links?",
+      "description": "If you also run a warm little corner of the internet, prepare the information below and fill in the application. Submitting will open your email client with the request ready to send.",
+      "requirementsTitle": "Before you apply",
+      "requirementContent": "No politically sensitive or illegal content.",
+      "requirementNoAds": "No excessive advertising, malware, or malicious scripts.",
+      "requirementSource": "Reposted articles must credit the original source.",
+      "requirementAccessible": "The site is accessible and has a relatively stable URL.",
+      "requirementReciprocal": "Both sides are expected to add each other's friend links.",
+      "requirementStable": "Please let me know if your site becomes unavailable long-term, stops being maintained, or changes its nature significantly so I can update the link.",
+      "siteInfoTitle": "This site's friend link info",
+      "siteInfoDescription": "Copy the details below onto your friend links page.",
+      "siteName": "Site name",
+      "siteNameValue": "渡昕 Aurelian",
+      "siteUrl": "Site URL",
+      "siteDescription": "Site description",
+      "siteDescriptionValue": "An optimistic pessimist, determined to be a good cat.",
+      "siteAvatar": "Avatar URL",
+      "siteEmail": "Contact email",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Copy failed",
+      "formTitle": "Friend link application",
+      "formDescription": "This site is statically deployed, so applications are sent by email. Please check your details before submitting.",
+      "fields": {
+        "name": "Your site name",
+        "namePlaceholder": "e.g. Kitty's little corner",
+        "url": "Your site URL",
+        "urlPlaceholder": "https://example.com",
+        "avatar": "Avatar URL",
+        "avatarPlaceholder": "https://example.com/avatar.png",
+        "description": "Site description",
+        "descriptionPlaceholder": "Introduce your site in one or two sentences…",
+        "email": "Your contact email",
+        "emailPlaceholder": "you{'@'}example.com",
+        "message": "A message for the cat",
+        "messagePlaceholder": "Say hello, or tell me a little about your site."
+      },
+      "mailFields": {
+        "name": "Site name",
+        "url": "Site URL",
+        "avatar": "Avatar URL",
+        "description": "Site description",
+        "email": "Contact email",
+        "message": "Message"
+      },
+      "submit": "Send application by email",
+      "copyApplication": "Copy application",
+      "success": "Your email client has been opened. Please review and send the message.",
+      "copySuccess": "Application copied. You can paste it into an email.",
+      "copyFailure": "Copy failed. Please select the application text manually.",
+      "fallbackDescription": "If your email client doesn't open, copy the application and send it to {email}.",
+      "mailSubjectLabel": "Subject",
+      "mailSubject": "[Friend Link Exchange] {name}",
+      "mailIntro": "Hello! I'd like to request a friend link exchange. Here are my site's details:",
+      "mailFooter": "Thank you for your time. I look forward to hearing from you.",
+      "errors": {
+        "name": "Please enter your site name.",
+        "url": "Please enter a full site URL starting with http:// or https://.",
+        "avatar": "The avatar URL must start with http:// or https://.",
+        "description": "Please introduce your site in one or two sentences.",
+        "email": "Please enter a valid email address.",
+        "form": "Please fix the highlighted fields first."
+      }
+    }
   },
   "portfolio": {
     "eyebrow": "Portfolio",
@@ -302,7 +377,8 @@
       "friends": "Friends",
       "portfolio": "Portfolio",
       "deeperIntro": "More about me",
-      "fursona": "Fursona"
+      "fursona": "Fursona",
+      "guestbook": "Guestbook"
     },
     "contentLinks": {
       "editor": "Code editor",
@@ -394,5 +470,12 @@
     "dark": "Dark theme",
     "system": "System theme",
     "switchTo": "Switch to {mode}"
+  },
+  "guestbook": {
+    "title": "The guestbook is being prepared",
+    "description": "Messages need a backend service to store and display them. Until it is configured, this page cannot accept new messages.",
+    "note": "If you'd like to say hello first, send the cat an email or visit the friends page to apply for a link exchange.",
+    "emailAction": "Send an email",
+    "friendsAction": "Visit friends"
   }
 }
