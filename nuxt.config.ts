@@ -83,6 +83,11 @@ const isLazyDependency = (id: string) =>
 
 export default defineNuxtConfig({
   ssr: true,
+  // @nuxt/fonts 会把 @font-face（尤其是 Noto Sans SC 的 unicode-range 切片）提升为内联 <style>
+  // 关闭样式内联后，这些规则会保留在构建产物的 CSS 文件中，避免每个页面重复携带 @font-face
+  features: {
+    inlineStyles: false,
+  },
   watchers: {
     chokidar: {
       ignored: [
