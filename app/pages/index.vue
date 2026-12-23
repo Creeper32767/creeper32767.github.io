@@ -37,11 +37,12 @@ onMounted(() => {
             <NuxtImg src="/images/aurelian-avatar.webp" alt="Aurelian Avatar" width="96" height="96" preset="avatar"
               class="aspect-square size-full object-cover" />
           </AvatarImage>
-          <AvatarFallback class="bg-primary/10 text-2xl font-semibold text-primary-ink">H</AvatarFallback>
+          <AvatarFallback class="bg-primary/10 text-2xl font-semibold text-primary-ink">A</AvatarFallback>
         </Avatar>
         <ClientOnly>
-          <span class="mb-3 rounded bg-primary/5 p-2 text-xs font-bold tracking-[0.04em] text-primary-ink">{{ t(greetingKey)
-          }}</span>
+          <span class="mb-3 rounded bg-primary/5 p-2 text-xs font-bold tracking-[0.04em] text-primary-ink">
+            {{ t(greetingKey) }}
+          </span>
           <template #fallback>
             <Skeleton class="mb-3 h-8 w-32" />
           </template>
@@ -60,8 +61,7 @@ onMounted(() => {
       <section id="tech-analysis" class="mt-14">
         <h2 class="mb-6 text-3xl font-bold">{{ t("home.technicalAnalysis") }}</h2>
         <div class="grid gap-6 md:grid-cols-2">
-          <article v-reveal
-            class="rounded-2xl border border-border bg-background/60 p-6 shadow-sm backdrop-blur">
+          <article v-reveal class="rounded-2xl border border-border bg-background/60 p-6 shadow-sm backdrop-blur">
             <h3 class="text-xl font-semibold">{{ t("home.languagesTitle") }}</h3>
             <p class="mt-3 leading-7 text-muted">{{ t("home.languagesDescription") }}</p>
             <div role="img" aria-label="Language distribution: Python 45%, JavaScript and TypeScript 35%, Other 20%"
@@ -80,8 +80,7 @@ onMounted(() => {
               </div>
             </div>
           </article>
-          <article v-reveal="90"
-            class="rounded-2xl border border-border bg-background/60 p-6 shadow-sm backdrop-blur">
+          <article v-reveal="90" class="rounded-2xl border border-border bg-background/60 p-6 shadow-sm backdrop-blur">
             <h3 class="text-xl font-semibold">{{ t("home.habitsTitle") }}</h3>
             <p class="mt-3 leading-7 text-muted">{{ t("home.habitsDescription") }}</p>
           </article>
@@ -97,7 +96,7 @@ onMounted(() => {
               <NuxtImg src="/images/aurelian-avatar.webp" alt="Aurelian Avatar" width="96" height="96" preset="avatar"
                 class="aspect-square size-full object-cover" />
             </AvatarImage>
-            <AvatarFallback class="bg-primary/10 text-2xl font-semibold text-primary-ink">H</AvatarFallback>
+            <AvatarFallback class="bg-primary/10 text-2xl font-semibold text-primary-ink">A</AvatarFallback>
           </Avatar>
           <div>
             <h3 class="text-xl font-semibold">{{ t("home.title") }}</h3>

@@ -152,7 +152,7 @@ const applicationBody = computed(() => {
 
 const mailtoHref = computed(
   () =>
-    `mailto:${siteInfo.email}?subject=${encodeURIComponent(applicationSubject.value)}&body=${encodeURIComponent(applicationBody.value)}`,
+    `mailto:${siteInfo.application}?subject=${encodeURIComponent(applicationSubject.value)}&body=${encodeURIComponent(applicationBody.value)}`,
 );
 
 function submitApplication() {
@@ -367,7 +367,7 @@ function copyApplication() {
             </Button>
           </div>
           <p class="mt-3 text-xs leading-6 text-muted">
-            {{ t("friends.apply.fallbackDescription", { email: siteInfo.email }) }}
+            {{ t("friends.apply.fallbackDescription", { email: siteInfo.application }) }}
           </p>
         </div>
       </form>
